@@ -8,7 +8,7 @@ import levelIcon from "../assets/icons/Level.webp";
 import achievementIcon from "../assets/icons/Achievement.webp";
 import {
   ArrowLeft, Bell, Bookmark, Check, ChevronDown, ChevronRight, Compass, Flame,
-  Heart, ImagePlus, MessageCircle, MoreHorizontal, Plus, Search, Send, Settings,
+  Heart, ImagePlus, MessageCircle, MoreHorizontal, Plus, Search, Send, Settings, Flag, Ban,
   SlidersHorizontal, Sparkles, X, Zap, Users, Hash, Clock3, Globe2, ShieldCheck
 } from "lucide-react";
 
