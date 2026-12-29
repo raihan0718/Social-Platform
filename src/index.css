@@ -252,3 +252,25 @@
 .home-shell .home-discovery .home-filter-row{position:absolute;z-index:6;top:66px;left:14px;right:14px;}
 .home-shell .home-discovery .home-photo-overlay{pointer-events:none;}
 .home-shell .home-discovery .home-photo-overlay button{pointer-events:auto;}
+
+
+/* Filter popover entrance: soft drop, fade and scale */
+.combined-filter-popover{
+  transform-origin:top left;
+  animation:filterPopoverIn .24s cubic-bezier(.18,.78,.22,1) both;
+  will-change:opacity,transform;
+}
+.category-dismiss{
+  animation:filterBackdropIn .18s ease-out both;
+}
+@keyframes filterPopoverIn{
+  from{opacity:0;transform:translate3d(0,-9px,0) scale(.97);filter:blur(3px)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@keyframes filterBackdropIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .combined-filter-popover,.category-dismiss{animation:none}
+}
