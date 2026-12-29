@@ -406,3 +406,28 @@
 .my-profile-details span{font-size:10px;color:#b6a9c2;padding:5px 8px;border-radius:8px;background:#ffffff09}
 @media(min-width:700px){.profile-editor-page{padding:20px 26px 42px}.editor-section{padding:21px 20px}.profile-editor-top h1{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.profile-editor-page{animation:none}}
+
+
+/* Profile editor: animated custom select menus */
+.editor-select-wrap{position:relative;width:100%;z-index:1}
+.editor-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:12px 13px;border:1px solid #ffffff18;border-radius:12px;background:#100d16;color:#f4eff9;text-align:left;font:inherit;font-size:13px;font-weight:400;transition:border-color .18s,background .18s,box-shadow .18s}
+.editor-select-trigger svg{color:#b99bd3;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.editor-select-trigger.is-open{border-color:#a879e8;background:#171020;box-shadow:0 0 0 3px #a879e81c}
+.editor-select-trigger.is-open svg{transform:rotate(180deg)}
+.editor-select-dismiss{position:fixed;inset:0;z-index:20;border:0;background:transparent;cursor:default}
+.editor-select-menu{position:absolute;z-index:21;top:calc(100% + 8px);left:0;right:0;padding:6px;border:1px solid #8d68aa88;border-radius:15px;background:linear-gradient(155deg,#2a2035,#17121f 78%);box-shadow:0 16px 42px #000b;transform-origin:top center;animation:editorSelectIn .2s cubic-bezier(.18,.78,.22,1) both}
+.editor-select-menu.closing{animation:editorSelectOut .16s ease-in both;pointer-events:none}
+.editor-select-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:10px 11px;border:0;border-radius:10px;background:transparent;color:#d8cde2;text-align:left;font:inherit;font-size:12px;transition:background .15s,color .15s}
+.editor-select-option+ .editor-select-option{margin-top:2px}
+.editor-select-option.selected{background:#9d70c529;color:#f0dcff}
+.editor-select-option.selected svg{color:#c99bfa}
+.editor-select-option:active{background:#a879e83b}
+@keyframes editorSelectIn{from{opacity:0;transform:translateY(-7px) scale(.97);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes editorSelectOut{from{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}to{opacity:0;transform:translateY(-5px) scale(.98);filter:blur(2px)}}
+.my-profile-detail-group{margin-top:16px}
+.my-profile-detail-group>strong{display:block;margin-bottom:8px;color:#cfc0dc;font-size:10px}
+.my-profile-tags.hobby-tags{margin-top:0}
+.my-profile-details{flex-wrap:wrap}
+.my-profile-details span{max-width:100%;overflow-wrap:anywhere}
+@media(hover:hover){.editor-select-option:hover{background:#ffffff0d;color:#fff}}
+@media(prefers-reduced-motion:reduce){.editor-select-menu,.editor-select-menu.closing,.editor-select-trigger,.editor-select-trigger svg{animation:none!important;transition:none!important}}
