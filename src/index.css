@@ -298,12 +298,6 @@
 .empty-state-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 18px;border:1px dashed #ffffff20;border-radius:18px;color:#a98bc9;text-align:center}
 .empty-state-card strong{font:700 12px Manrope;color:#eee5f5}
 .empty-state-card span{font-size:10px;color:#91869d}
-.swipe-feedback{
-  position:absolute;z-index:8;top:22%;padding:8px 14px;border:3px solid currentColor;border-radius:10px;
-  font:900 21px Manrope;letter-spacing:2px;opacity:0;pointer-events:none;transition:opacity .08s;
-}
-.swipe-feedback.skip{left:22px;color:#f19aab;transform:rotate(-12deg);opacity:1}
-.swipe-feedback.connect{right:22px;color:#b9e8c9;transform:rotate(12deg);opacity:1}
 .comment-sheet,.profile-edit-modal{
   width:min(100%,520px);max-height:min(82dvh,760px);overflow:auto;
   padding:20px 18px max(18px,env(safe-area-inset-bottom));
