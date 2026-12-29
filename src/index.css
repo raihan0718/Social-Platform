@@ -240,3 +240,15 @@
 .home-photo-actions .round-action{width:52px;height:52px;background:#120e1bbd;border-color:#ffffff55;backdrop-filter:blur(12px);box-shadow:0 6px 24px #0005;}
 .home-photo-actions .connect-action{min-width:156px;padding:15px 28px;font-size:13px;box-shadow:0 8px 28px #0007;}
 @media(max-height:700px){.home-photo-overlay{padding-bottom:calc(10px + env(safe-area-inset-bottom));gap:8px}.home-photo-identity .profile-bio{margin:6px 0}.home-photo-identity .profile-foot{margin-top:6px;padding-top:7px}}
+
+
+/* Fix Home card disappearing: make the discovery section fill the available main area */
+.home-shell{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+.home-shell .home-main{display:flex;flex:1 1 0%;min-height:0;height:0;padding:0;overflow:hidden;}
+.home-shell .home-main>.nav-screen-enter{display:flex;flex:1 1 0%;min-height:0;width:100%;height:100%;overflow:hidden;}
+.home-shell .home-discovery{position:relative;display:flex;flex:1 1 0%;width:100%;height:100%;min-height:0;overflow:hidden;}
+.home-shell .home-discovery .home-photo-card{position:absolute;inset:0;min-height:0;height:100%;width:100%;}
+.home-shell .home-discovery .home-brand-row{position:relative;z-index:5;flex:none;}
+.home-shell .home-discovery .home-filter-row{position:absolute;z-index:6;top:66px;left:14px;right:14px;}
+.home-shell .home-discovery .home-photo-overlay{pointer-events:none;}
+.home-shell .home-discovery .home-photo-overlay button{pointer-events:auto;}
