@@ -126,9 +126,6 @@ function App() {
           <label className="editor-field">Tags<input value={profileTags} onChange={e=>setProfileTags(e.target.value)} placeholder="Writing, Anime, Art"/><small>Separate each tag with a comma.</small></label>
           <label className="editor-field">Hobbies<input value={profileHobbies} onChange={e=>setProfileHobbies(e.target.value)} placeholder="Reading, Music, Photography"/></label>
         </section>
-        <section className="editor-section"><div className="editor-section-heading"><span>03</span><div><h2>Content label</h2><p>Set the content standard for your profile.</p></div></div>
-          <label className="editor-field">Content rating<select value="SFW" required disabled><option value="SFW">SFW — Safe for Work</option></select><small>Only SFW profiles and content are allowed on Mutual Space.</small></label>
-        </section>
         <section className="editor-section"><div className="editor-section-heading"><span>04</span><div><h2>Availability</h2><p>Let others know when you’re usually around.</p></div></div>
           <label className="editor-field">Languages<input value={profileLanguages} onChange={e=>setProfileLanguages(e.target.value)} placeholder="Bahasa Indonesia, English"/></label>
           <label className="editor-field">Status<select value={profileAvailability} onChange={e=>setProfileAvailability(e.target.value)}><option>Active</option><option>Semi-active</option><option>On hiatus</option></select></label>
