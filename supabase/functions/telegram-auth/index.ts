@@ -87,10 +87,9 @@ async function validateInitData(initData: string) {
   }
 }
 
-function makeUsername(telegramUsername: string | null, telegramId: string): string {
-  const normalized = (telegramUsername ?? "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
-  if (normalized.length >= 3) return normalized;
-  return `ms_${telegramId.slice(-10)}`.slice(0, 24);
+function makeUsername(_telegramUsername: string | null, telegramId: string): string {
+  // Keep the editable Mutual Space username separate from Telegram's changeable @username.
+  return `ms_${telegramId}`.slice(0, 24);
 }
 
 serve(async (request: Request) => {
