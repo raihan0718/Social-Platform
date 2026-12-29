@@ -65,6 +65,17 @@ function App() {
   const [fullProfile, setFullProfile] = useState<string | null>(null);
   const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
+  const [feedTab, setFeedTab] = useState<"For you" | "Following" | "Latest">("For you");
+  const [feedQuery, setFeedQuery] = useState("");
+  const [commentPost, setCommentPost] = useState<number | null>(null);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [commentsByPost, setCommentsByPost] = useState<Record<number, string[]>>({});
+  const [messageQuery, setMessageQuery] = useState("");
+  const [activityFilter, setActivityFilter] = useState<"All" | "Connections" | "Messages" | "Community">("All");
+  const [profileEditOpen, setProfileEditOpen] = useState(false);
+  const [profileName, setProfileName] = useState("Your space");
+  const [profileBio, setProfileBio] = useState("A little corner for stories, ideas, and good company.");
+  const [profileHandle, setProfileHandle] = useState("@yourusername");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<string[]>([]);
   const [postComposer, setPostComposer] = useState(false);
@@ -116,36 +127,39 @@ function App() {
     if (tab === "Discover") return (
       <>
         <div className="section-heading"><div><span className="eyebrow">THE COMMUNITY</span><h1>Discover <em>stories.</em></h1><p>Ideas, conversations, and creative calls.</p></div><button className="icon-button" onClick={() => setPostComposer(true)}><Plus size={21}/></button></div>
-        <div className="feed-tabs"><button className="selected">For you</button><button onClick={() => notify("Following feed selected")}>Following</button><button onClick={() => notify("Latest feed selected")}>Latest</button></div>
+        <div className="feed-tabs">{(["For you","Following","Latest"] as const).map(t=><button key={t} className={feedTab===t?"selected":""} onClick={()=>setFeedTab(t)}>{t}</button>)}</div>
+        <div className="feed-search"><Search size={16}/><input value={feedQuery} onChange={e=>setFeedQuery(e.target.value)} placeholder="Search posts, topics, or tags..."/>{feedQuery && <button onClick={()=>setFeedQuery("")} aria-label="Clear search"><X size={14}/></button>}</div>
         <button className="composer-teaser" onClick={() => setPostComposer(true)}><Avatar name="You" initials="Y" size="sm"/><span>Share something with your space...</span><ImagePlus size={18}/></button>
-        {feed.map((post, i) => <article className="post-card" key={post.name}><div className="post-head"><button className="post-author-trigger" onClick={()=>setFullProfile(post.name)}><Avatar name={post.name} initials={post.initials} color={post.color}/><span className="post-author"><strong>{post.name}</strong><span>{post.handle} · {post.time}</span></span></button><button className="plain-icon" onClick={() => notify("Post options")}><MoreHorizontal size={20}/></button></div><span className="post-type">{post.type}</span><h3>{post.title}</h3><p>{post.body}</p><div className="tag-row">{post.tags.map(t => <span className="tag" key={t}>{t}</span>)}</div><div className="post-actions"><button className={liked.includes(i) ? "liked" : ""} onClick={() => toggleLike(i)}><Heart size={17} fill={liked.includes(i) ? "currentColor" : "none"}/>{post.likes + (liked.includes(i) ? 1 : 0)}</button><button onClick={() => notify("Comments panel coming soon")}><MessageCircle size={17}/>{post.comments}</button><button onClick={() => notify("Share link copied")}><Send size={16}/></button><button className={saved.includes(i) ? "saved" : ""} onClick={() => toggleSave(i)}><Bookmark size={17} fill={saved.includes(i) ? "currentColor" : "none"}/></button></div></article>)}
+        {feed.filter(post => !feedQuery || [post.name,post.title,post.body,...post.tags].join(" ").toLowerCase().includes(feedQuery.toLowerCase())).map(post => {const i=feed.indexOf(post);return <article className="post-card" key={post.name}><div className="post-head"><button className="post-author-trigger" onClick={()=>setFullProfile(post.name)}><Avatar name={post.name} initials={post.initials} color={post.color}/><span className="post-author"><strong>{post.name}</strong><span>{post.handle} · {post.time}</span></span></button><button className="plain-icon" onClick={() => notify("Post options")}><MoreHorizontal size={20}/></button></div><span className="post-type">{post.type}</span><h3>{post.title}</h3><p>{post.body}</p><div className="tag-row">{post.tags.map(t => <span className="tag" key={t}>{t}</span>)}</div><div className="post-actions"><button className={liked.includes(i) ? "liked" : ""} onClick={() => toggleLike(i)}><Heart size={17} fill={liked.includes(i) ? "currentColor" : "none"}/>{post.likes + (liked.includes(i) ? 1 : 0)}</button><button onClick={() => setCommentPost(i)}><MessageCircle size={17}/>{post.comments + (commentsByPost[i]?.length || 0)}</button><button onClick={() => notify("Share link copied")}><Send size={16}/></button><button className={saved.includes(i) ? "saved" : ""} onClick={() => toggleSave(i)}><Bookmark size={17} fill={saved.includes(i) ? "currentColor" : "none"}/></button></div></article>})}
+        {feed.filter(post => !feedQuery || [post.name,post.title,post.body,...post.tags].join(" ").toLowerCase().includes(feedQuery.toLowerCase())).length===0 && <div className="empty-state-card"><Search size={22}/><strong>No posts found</strong><span>Try another keyword or tag.</span></div>}
       </>
     );
     if (tab === "Messages") return (
       <>
         <div className="section-heading"><div><span className="eyebrow">YOUR CONNECTIONS</span><h1>Messages<span className="title-dot">.</span></h1><p>Conversations with your people.</p></div><button className="icon-button" onClick={() => notify("Search messages")}><Search size={19}/></button></div>
-        <div className="message-search"><Search size={17}/><span>Search conversations</span></div>
-        <div className="chat-list">{chats.map(c => <button className="chat-row" key={c.name} onClick={() => setChatOpen(c.name)}><Avatar name={c.name} initials={c.initials} color={c.color}/><div className="chat-main"><div><strong>{c.name}</strong><span>{c.time}</span></div><p>{c.last}</p><div className="chat-streak"><AssetIcon src={iconAssets.chat}/> <b>{c.streak || "Start a streak"}</b><span>{c.streak ? "day chat streak" : "Say hello to begin"}</span></div></div>{c.unread && <i className="unread-dot"/>}<ChevronRight size={17} className="chat-chevron"/></button>)}</div>
+        <div className="message-search"><Search size={17}/><input value={messageQuery} onChange={e=>setMessageQuery(e.target.value)} placeholder="Search conversations"/></div>
+        <div className="chat-list">{chats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).map(c => <button className="chat-row" key={c.name} onClick={() => setChatOpen(c.name)}><Avatar name={c.name} initials={c.initials} color={c.color}/><div className="chat-main"><div><strong>{c.name}</strong><span>{c.time}</span></div><p>{c.last}</p><div className="chat-streak"><AssetIcon src={iconAssets.chat}/> <b>{c.streak || "Start a streak"}</b><span>{c.streak ? "day chat streak" : "Say hello to begin"}</span></div></div>{c.unread && <i className="unread-dot"/>}<ChevronRight size={17} className="chat-chevron"/></button>)}</div>
       </>
     );
     if (tab === "Activity") return (
       <>
         <div className="section-heading"><div><span className="eyebrow">YOUR SPACE, IN MOTION</span><h1>Activity<span className="title-dot">.</span></h1><p>Little updates from your community.</p></div><button className="icon-button" onClick={() => notify("You're all caught up")} aria-label="Mark all as read"><Check size={19}/></button></div>
+        <div className="activity-filter-tabs">{(["All","Connections","Messages","Community"] as const).map(t=><button key={t} className={activityFilter===t?"selected":""} onClick={()=>setActivityFilter(t)}>{t}</button>)}</div>
         <div className="activity-overview"><div className="activity-overview-icon"><Bell size={19}/></div><div><strong>You're in the loop</strong><span>Your latest community updates, all in one place.</span></div><div className="activity-count"><b>3</b><small>NEW</small></div></div>
-        <div className="activity-group activity-group-modern"><div className="activity-group-title"><span className="eyebrow">TODAY</span><span>RECENT UPDATES</span></div>
+        {activityFilter==="All" || activityFilter==="Connections" ? <div className="activity-group activity-group-modern"><div className="activity-group-title"><span className="eyebrow">TODAY</span><span>RECENT UPDATES</span></div>
           <div className="activity-row activity-card unread"><div className="activity-icon match"><AssetIcon src={iconAssets.match}/></div><div className="activity-copy"><div className="activity-title-line"><strong>New mutual connection</strong><time>12m</time></div><p>You and Aster share interests in fantasy writing.</p><span className="activity-context"> <Users size={12}/> CONNECTIONS</span></div><i className="activity-unread-dot"/></div>
           <div className="activity-row activity-card unread"><div className="activity-icon message"><MessageCircle size={18}/></div><div className="activity-copy"><div className="activity-title-line"><strong>New message</strong><time>38m</time></div><p>Nara sent you a moodboard.</p><span className="activity-context"><MessageCircle size={12}/> MESSAGES</span></div><i className="activity-unread-dot"/></div>
           <div className="activity-row activity-card"><div className="activity-icon xp"><AssetIcon src={iconAssets.xp}/></div><div className="activity-copy"><div className="activity-title-line"><strong>XP earned</strong><time>1h</time></div><p>You earned 25 XP for participating today.</p><span className="activity-context"><Sparkles size={12}/> MILESTONE</span></div></div>
-        </div>
-        <div className="activity-group activity-group-modern"><div className="activity-group-title"><span className="eyebrow">YESTERDAY</span><span>EARLIER</span></div>
+        </div> : null}
+        {activityFilter==="All" || activityFilter==="Messages" || activityFilter==="Community" ? <div className="activity-group activity-group-modern"><div className="activity-group-title"><span className="eyebrow">YESTERDAY</span><span>EARLIER</span></div>
           <div className="activity-row activity-card"><div className="activity-icon like"><Heart size={18}/></div><div className="activity-copy"><div className="activity-title-line"><strong>Your post got attention</strong><time>Yesterday</time></div><p>Someone appreciated your introduction.</p><span className="activity-context"><Heart size={12}/> COMMUNITY</span></div></div>
-        </div>
+        </div> : null}
       </>
     );
     return (
       <>
         <div className="profile-cover"><div className="cover-glow"/><img src={brandLogo} alt="Mutual Space" /></div>
-        <div className="my-profile"><Avatar name="You" initials="Y" size="xl"/><button className="edit-profile" onClick={() => notify("Profile editor coming soon")}>Edit profile</button><h1>Your space<span className="title-dot">.</span></h1><p className="handle">@yourusername</p><p className="my-bio">A little corner for stories, ideas, and good company.</p><div className="profile-stats"><div><b>12</b><span>Connections</span></div><div><b>08</b><span>Posts</span></div><div><b>Lv. 04</b><span>Explorer</span></div></div></div>
+        <div className="my-profile"><Avatar name="You" initials="Y" size="xl"/><button className="edit-profile" onClick={() => setProfileEditOpen(true)}>Edit profile</button><h1>{profileName}<span className="title-dot">.</span></h1><p className="handle">{profileHandle}</p><p className="my-bio">{profileBio}</p><div className="profile-stats"><div><b>12</b><span>Connections</span></div><div><b>08</b><span>Posts</span></div><div><b>Lv. 04</b><span>Explorer</span></div></div></div>
         <div className="progress-card"><div className="progress-top"><span><AssetIcon src={iconAssets.level}/> Level 04 · Explorer</span><b>680 / 900 XP</b></div><div className="progress-track"><i/></div><div className="progress-bottom"><span>220 XP to next level</span><span><AssetIcon src={iconAssets.xp}/> +25 today</span></div></div>
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => notify("Settings coming soon")}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => notify("Privacy settings coming soon")}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
       </>
