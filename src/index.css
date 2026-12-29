@@ -342,3 +342,6 @@
 .settings-row input{width:17px;height:17px;accent-color:#a778cf;flex:none}
 .reduced-motion-preview *,.reduced-motion-preview *::before,.reduced-motion-preview *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 @media(prefers-reduced-motion:reduce){.settings-modal{animation:none}}
+
+.comment-backdrop{display:flex;align-items:flex-end;padding:0}
+.comment-backdrop .comment-sheet{margin:0 auto;width:min(100%,520px)}
