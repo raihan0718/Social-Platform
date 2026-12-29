@@ -93,9 +93,9 @@
 .home-empty-state{flex:1;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px dashed #594269;border-radius:22px;background:radial-gradient(circle at 50% 35%,#332341,#17131e 70%);color:#c9a9e8;padding:24px}.home-empty-state strong{font:700 14px Manrope;color:#f0e5fa}.home-empty-state span{max-width:230px;font-size:10px;line-height:1.6;color:#9c91a8}
 
 
-/* Brand visibility refinement */
-.brand-lockup img{width:46px;height:46px;flex:none;filter:drop-shadow(0 0 9px rgba(177,126,255,.34))}
-.home-brand-row{height:52px;gap:11px;padding:0 3px}
-.home-brand-row img{width:46px;height:46px;padding:4px;flex:none;object-fit:contain;border-radius:14px;background:linear-gradient(145deg,rgba(174,125,238,.16),rgba(86,53,117,.08));filter:drop-shadow(0 0 8px rgba(177,126,255,.3))}
+/* Transparent brand logo sizing */
+.brand-lockup img{width:54px;height:54px;flex:none;object-fit:contain;background:transparent;padding:0;border:0;border-radius:0;filter:drop-shadow(0 0 10px rgba(177,126,255,.42))}
+.home-brand-row{height:60px;gap:11px;padding:0 3px}
+.home-brand-row img{width:58px;height:58px;padding:0;flex:none;object-fit:contain;border-radius:0;background:transparent;filter:drop-shadow(0 0 10px rgba(177,126,255,.4))}
 .home-brand-row strong{font-size:15px;letter-spacing:-.35px}
 .home-brand-row span{font-size:10px}
