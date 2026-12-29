@@ -467,3 +467,57 @@
 .editor-gallery-grid>div.main .gallery-photo-select{border:2px solid #bd91eb}
 .gallery-photo-select span{position:absolute;left:5px;bottom:5px;padding:4px 6px;border-radius:6px;background:#170f20dd;color:#f1dcff;font-size:8px;font-weight:800}
 .gallery-photo-remove{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:23px;height:23px;border:1px solid #ffffff35;border-radius:50%;background:#120d19d9;color:#fff}
+
+
+/* Telegram authentication startup */
+.preview-mode-banner {
+  position: relative;
+  z-index: 1000;
+  padding: 7px 12px;
+  text-align: center;
+  color: #c9c1df;
+  background: #211b31;
+  border-bottom: 1px solid rgba(173, 145, 255, .2);
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+.auth-startup-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #0b0b10;
+  color: #f5f2fb;
+}
+.auth-startup-card {
+  width: min(100%, 360px);
+  padding: 30px 24px;
+  text-align: center;
+  border: 1px solid rgba(174, 150, 255, .18);
+  border-radius: 24px;
+  background: linear-gradient(155deg, #191622, #111116);
+  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+}
+.auth-startup-mark {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(145deg, #9b7af4, #6043bd);
+  font-weight: 800;
+  letter-spacing: -.06em;
+}
+.auth-startup-card h1 { margin: 8px 0; font-size: 22px; }
+.auth-startup-card p:not(.eyebrow) { color: #aaa5b7; font-size: 13px; line-height: 1.6; }
+.auth-startup-card button {
+  margin-top: 14px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  background: #7658cb;
+  font-weight: 650;
+}
