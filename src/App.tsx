@@ -40,7 +40,8 @@ function Avatar({ name, initials, color = "lavender", size = "md" }: { name: str
 }
 function App() {
   const [tab, setTab] = useState<Tab>("Home");
-  const [category, setCategory] = useState<Category>("Friends");
+  const [selectedCategories, setSelectedCategories] = useState<Category[]>(["Friends"]);
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const [personIndex, setPersonIndex] = useState(0);
   const [streakOpen, setStreakOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState<string | null>(null);
@@ -67,7 +68,7 @@ function App() {
     if (tab === "Home") return (
       <>
         <div className="section-heading"><div><span className="eyebrow">FIND YOUR PEOPLE</span><h1>Discover your <em>circle.</em></h1><p>Meet people who share your interests.</p></div><button className="icon-button" onClick={() => notify("Filters are coming soon")}><SlidersHorizontal size={19}/></button></div>
-        <div className="category-scroll">{categories.map(c => <button key={c} className={`category-chip ${category === c ? "active" : ""}`} onClick={() => setCategory(c)}>{c}</button>)}</div>
+        <div className="category-picker-wrap"><button className={`category-picker ${categoryOpen ? "open" : ""}`} onClick={() => setCategoryOpen(v => !v)}><span className="category-picker-copy"><SlidersHorizontal size={15}/><span><b>Categories</b><small>{selectedCategories.length ? selectedCategories.join(" · ") : "Choose your interests"}</small></span></span><span className="category-picker-count">{selectedCategories.length}</span><ChevronDown size={16}/></button>{categoryOpen && <><button className="category-dismiss" aria-label="Close category picker" onClick={() => setCategoryOpen(false)}/><div className="category-popover"><div className="category-popover-head"><div><b>Choose categories</b><small>Select more than one</small></div><button onClick={() => setSelectedCategories([])}>Clear</button></div><div className="category-options">{categories.map(c => <button key={c} className={`category-option ${selectedCategories.includes(c) ? "selected" : ""}`} onClick={() => setSelectedCategories(v => v.includes(c) ? v.filter(x => x !== c) : [...v, c])}><span>{c}</span><i>{selectedCategories.includes(c) && <Check size={13}/>}</i></button>)}</div><div className="category-popover-foot"><span>{selectedCategories.length} selected</span><button onClick={() => setCategoryOpen(false)}>Done</button></div></div></>}</div>
         <div className="discover-meta"><span><Sparkles size={14}/> Curated for you</span><span>{personIndex + 1} of 3</span></div>
         <article className="profile-card">
           <div className={`profile-art ${person.color}`}><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="profile-monogram">{person.initials}</div><span className="profile-badge"><span className="online-dot"/> Active recently</span><button className="more-button" onClick={() => notify("More profile actions")}><MoreHorizontal size={20}/></button></div>
@@ -107,7 +108,7 @@ function App() {
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => notify("Settings coming soon")}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => notify("Privacy settings coming soon")}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
       </>
     );
-  }, [tab, category, personIndex, person, liked, saved, postComposer]);
+  }, [tab, selectedCategories, categoryOpen, personIndex, person, liked, saved, postComposer]);
 
   if (chatOpen && activeChat) return (
     <div className="app-shell chat-shell"><header className="chat-header"><button className="icon-button" onClick={() => setChatOpen(null)}><ArrowLeft size={20}/></button><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span><i className="online-dot"/> Active recently</span></div><button className="plain-icon" onClick={() => notify("Conversation details")}><MoreHorizontal/></button></header><div className="chat-streak-banner"><AssetIcon src={iconAssets.chat}/><div><strong>{activeChat.streak} day chat streak</strong><span>Keep the conversation meaningful.</span></div></div><div className="chat-messages"><div className="day-divider">TODAY</div><div className="bubble received">Hey! I found a reference that might fit our story idea.<span>10:42</span></div><div className="bubble sent">Oh nice, send it over!<span>10:45</span></div><div className="bubble received">That plot idea sounds interesting!<span>10:46</span></div>{sent.map((s,i)=><div className="bubble sent" key={i}>{s}<span>now</span></div>)}</div><form className="chat-input" onSubmit={e=>{e.preventDefault();if(message.trim()){setSent(v=>[...v,message.trim()]);setMessage("");}}}><button type="button" className="plain-icon"><Plus/></button><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write a message..." /><button className="send-button" type="submit"><Send size={18}/></button></form></div>
@@ -116,7 +117,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar"><div className="brand-lockup"><img src="/assets/brand/MS-NOBG.webp" alt="Mutual Space"/><div><strong>Mutual Space</strong><span>Your space to find your people.</span></div></div><div className="top-actions"><button className="streak-trigger" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><b>7</b></button><button className="icon-button" onClick={() => setTab("Activity")}><Bell size={19}/><i/></button></div></header>
-      <main className="main-content">{content}</main>
+      <main className={`main-content ${tab === "Home" ? "home-main" : ""}`}>{content}</main>
       <nav className="bottom-nav">{nav.map(n=>{const Icon=n.icon;return <button key={n.name} className={tab===n.name?"active":""} onClick={()=>setTab(n.name)}>{n.name==="Profile"?<Avatar name="You" initials="Y" size="nav"/>:Icon&&<Icon size={20} strokeWidth={tab===n.name?2.4:1.8}/>}<span>{n.name}</span></button>})}</nav>
       <button className="floating-streak" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><span><b>7</b><small>day streak</small></span></button>
       {streakOpen && <div className="modal-backdrop" onClick={()=>setStreakOpen(false)}><section className="streak-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setStreakOpen(false)}><X size={19}/></button><AssetIcon src={iconAssets.login} className="streak-large"/><span className="eyebrow">YOUR DAILY MOMENTUM</span><h2>7 day streak</h2><p>Showing up regularly helps your community feel a little closer.</p><div className="week-days">{["M","T","W","T","F","S","S"].map((d,i)=><div className={i<5?"done":i===5?"today":""} key={i}><span>{d}</span><i>{i<5?<Check size={13}/>:i===5?<Flame size={13}/>:null}</i></div>)}</div><div className="streak-note"><Sparkles size={16}/> Your next milestone is 14 days.</div><button className="connect-action full" onClick={()=>setStreakOpen(false)}>Nice, got it</button></section></div>}
