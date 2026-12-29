@@ -43,7 +43,11 @@ function Avatar({ name, initials, color = "lavender", size = "md" }: { name: str
 function App() {
   const [tab, setTab] = useState<Tab>("Home");
   const [selectedCategories, setSelectedCategories] = useState<Category[]>(["Friends"]);
-  const [categoryOpen, setCategoryOpen] = useState(false);\n  const [selectedGenders, setSelectedGenders] = useState<Gender[]>([]);\n  const [genderOpen, setGenderOpen] = useState(false);\n  const [dragStart, setDragStart] = useState<number | null>(null);\n  const [dragOffset, setDragOffset] = useState(0);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [selectedGenders, setSelectedGenders] = useState<Gender[]>([]);
+  const [genderOpen, setGenderOpen] = useState(false);
+  const [dragStart, setDragStart] = useState<number | null>(null);
+  const [dragOffset, setDragOffset] = useState(0);
   const [personIndex, setPersonIndex] = useState(0);
   const [streakOpen, setStreakOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState<string | null>(null);
