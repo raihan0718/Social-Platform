@@ -197,3 +197,10 @@
 .profile-detail-row b{margin-left:auto;color:#e8ddef;font-size:9px;text-align:right}
 .full-profile-content>.connect-action{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.profile-bottom-sheet{animation:none}}
+
+/* Reliable draggable profile sheet + full profile viewport fix */
+.profile-bottom-sheet{transition:max-height .3s cubic-bezier(.2,.75,.25,1),transform .16s ease-out;will-change:transform;}
+.sheet-drag-zone{touch-action:none;-webkit-tap-highlight-color:transparent;}
+.full-profile-shell{padding-bottom:0;min-height:0;height:100dvh;}
+.full-profile-content{min-height:0;flex:1 1 0%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(36px + env(safe-area-inset-bottom));}
+@media(prefers-reduced-motion:reduce){.profile-bottom-sheet{transition:none;}}
