@@ -381,3 +381,28 @@
 .block-confirm-actions>*{flex:1}
 .block-confirm-button{min-height:44px;border:0;border-radius:13px;background:#a94d65;color:white;font-size:11px;font-weight:800}
 @media(prefers-reduced-motion:reduce){.profile-action-sheet,.report-modal,.block-confirm-modal{animation:none}}
+
+
+/* Full-page profile editor */
+.profile-editor-page{width:100%;max-width:680px;margin:0 auto;padding:10px 18px 34px;display:flex;flex-direction:column;gap:18px;animation:navScreenEnter .22s ease both}
+.profile-editor-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 0 12px}
+.profile-editor-top>div{text-align:center}.profile-editor-top h1{font-size:22px;margin:3px 0 0;letter-spacing:-.6px}
+.editor-back{display:flex;align-items:center;gap:6px;background:none;border:0;color:#d9cce8;font:inherit;font-size:13px;justify-self:start;padding:8px 0}
+.editor-save{justify-self:end;border:0;border-radius:999px;padding:9px 17px;background:#a879e8;color:#160d20;font-weight:800;font-size:12px}
+.editor-photo-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid #ffffff14;border-radius:18px;background:linear-gradient(120deg,#251c31,#19151f)}
+.editor-photo-card>div{display:flex;flex:1;flex-direction:column;gap:4px}.editor-photo-card strong{font-size:13px}.editor-photo-card span{font-size:11px;color:#a99db7}
+.editor-photo-card>button{border:1px solid #9c72c966;background:#352541;color:#e5d3ff;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:700}
+.editor-section{padding:18px 15px;border:1px solid #ffffff12;border-radius:19px;background:#17131e;display:flex;flex-direction:column;gap:15px}
+.editor-section-heading{display:flex;align-items:center;gap:11px;margin-bottom:2px}.editor-section-heading>span{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#8e5cc526;color:#c69cff;font-size:11px;font-weight:800}
+.editor-section-heading h2{font-size:15px;margin:0 0 3px}.editor-section-heading p{font-size:11px;color:#9d92a9;margin:0}
+.editor-field{display:flex;flex-direction:column;gap:7px;color:#d8cfe0;font-size:12px;font-weight:700}
+.editor-field input,.editor-field textarea,.editor-field select{width:100%;min-width:0;border:1px solid #ffffff18;border-radius:12px;background:#100d16;color:#f4eff9;padding:12px 13px;font:inherit;font-size:13px;font-weight:400;outline:none}
+.editor-field textarea{min-height:94px;resize:vertical}.editor-field input:focus,.editor-field textarea:focus,.editor-field select:focus{border-color:#a879e8;box-shadow:0 0 0 3px #a879e81c}
+.editor-field small{font-size:10px;color:#8f849b;font-weight:400}
+.editor-note{font-size:10px;line-height:1.6;color:#94899f;margin:0 3px}
+.editor-save-bottom{width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(100deg,#a879e8,#c49aff);color:#160d20;font-size:13px;font-weight:850}
+.my-profile-tags,.my-profile-details{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.my-profile-tags span{padding:6px 10px;border-radius:999px;background:#9c72c91b;border:1px solid #a879e833;color:#d7baff;font-size:10px}
+.my-profile-details span{font-size:10px;color:#b6a9c2;padding:5px 8px;border-radius:8px;background:#ffffff09}
+@media(min-width:700px){.profile-editor-page{padding:20px 26px 42px}.editor-section{padding:21px 20px}.profile-editor-top h1{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.profile-editor-page{animation:none}}
