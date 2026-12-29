@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import brandLogo from "../assets/brand/MS-NOBG.webp";
+import brandLogo from "../assets/brand/MSLOGO.webp";
 import matchIcon from "../assets/icons/Mutual-Match.webp";
 import loginStreakIcon from "../assets/icons/Login-Streak.webp";
 import chatStreakIcon from "../assets/icons/Chat-Streak.webp";
@@ -80,6 +80,10 @@ function App() {
   const content = useMemo(() => {
     if (tab === "Home") return (
       <section className="home-discovery">
+        <div className="home-brand-row">
+          <img src={brandLogo} alt="Mutual Space" />
+          <div><strong>Mutual Space</strong><span>Your space to find your people.</span></div>
+        </div>
         <div className="home-filter-row">
           <button className={`home-filter-button ${categoryOpen ? "open" : ""}`} onClick={() => setCategoryOpen(v => !v)}>
             <SlidersHorizontal size={16}/><span>Filters</span><small>{selectedCategories.length + selectedGenders.length || "All"}</small><ChevronDown size={15}/>
