@@ -22,7 +22,7 @@ jobs:
         with:
           version: latest
 
-      - name: Link and deploy Telegram webhook
+      - name: Deploy Telegram webhook
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
@@ -30,4 +30,4 @@ jobs:
             echo "Missing GitHub Actions secret: SUPABASE_ACCESS_TOKEN"
             exit 1
           fi
-          supabase functions deploy telegram-webhook --project-ref xqkjxjefqruclpgnywkx
+          supabase functions deploy telegram-webhook --project-ref xqkjxjefqruclpgnywkx --yes
