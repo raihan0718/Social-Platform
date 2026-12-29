@@ -12,9 +12,9 @@ const genders: Gender[] = ["Man", "Woman", "Non-binary", "Prefer not to say"];
 
 const categories: Category[] = ["Friends", "Family", "Group", "RP Partner", "Open Talk", "Creative"];
 const people = [
-  { name: "Aster", handle: "@asterwrites", age: "16–17", bio: "building little worlds, one paragraph at a time. usually around for fantasy & slice of life.", tags: ["Fantasy", "Long-form", "English"], initials: "A", color: "lavender", mutuals: 8, gender: "Man" },
-  { name: "Nara", handle: "@nararchive", age: "16–17", bio: "looking for creative friends to brainstorm characters, plots, and worldbuilding.", tags: ["Worldbuilding", "OC", "Bahasa"], initials: "N", color: "rose", mutuals: 12, gender: "Woman" },
-  { name: "Kai", handle: "@kaipages", age: "16–17", bio: "casual writer. open to group projects, prompts, and sharing ideas.", tags: ["Modern AU", "Group RP", "Casual"], initials: "K", color: "blue", mutuals: 5, gender: "Non-binary" },
+  { name: "Aster", handle: "@asterwrites", age: "16–17", bio: "building little worlds, one paragraph at a time. usually around for fantasy & slice of life.", tags: ["Fantasy", "Long-form", "English"], initials: "A", color: "lavender", mutuals: 8, gender: "Man", categories: ["Friends", "Creative", "RP Partner"] },
+  { name: "Nara", handle: "@nararchive", age: "16–17", bio: "looking for creative friends to brainstorm characters, plots, and worldbuilding.", tags: ["Worldbuilding", "OC", "Bahasa"], initials: "N", color: "rose", mutuals: 12, gender: "Woman", categories: ["Friends", "Family", "Open Talk"] },
+  { name: "Kai", handle: "@kaipages", age: "16–17", bio: "casual writer. open to group projects, prompts, and sharing ideas.", tags: ["Modern AU", "Group RP", "Casual"], initials: "K", color: "blue", mutuals: 5, gender: "Non-binary", categories: ["Group", "Creative", "Open Talk"] },
 ];
 const feed = [
   { name: "Mika", handle: "@mikamakes", time: "12 min", type: "LOOKING FOR", title: "Looking for worldbuilding friends", body: "I’m putting together a small fantasy setting and would love to meet people who enjoy building lore, locations, and character histories together.", tags: ["Creative", "Fantasy"], likes: 24, comments: 8, initials: "M", color: "rose" },
@@ -57,7 +57,8 @@ function App() {
   const [postComposer, setPostComposer] = useState(false);
   const [postText, setPostText] = useState("");
   const [toast, setToast] = useState("");
-  const person = people[personIndex % people.length];
+  const visiblePeople = people.filter(p => (selectedCategories.length === 0 || selectedCategories.some(c => p.categories.includes(c))) && (selectedGenders.length === 0 || selectedGenders.includes(p.gender as Gender)));
+  const person = visiblePeople[personIndex % Math.max(visiblePeople.length, 1)] ?? people[0];
   const activeChat = chats.find((c) => c.name === chatOpen);
   const nav = [
     { name: "Home" as Tab, icon: Users }, { name: "Discover" as Tab, icon: Compass },
@@ -76,7 +77,7 @@ function App() {
           <button className={`home-filter-button ${categoryOpen ? "open" : ""}`} onClick={() => setCategoryOpen(v => !v)}>
             <SlidersHorizontal size={16}/><span>Filters</span><small>{selectedCategories.length + selectedGenders.length || "All"}</small><ChevronDown size={15}/>
           </button>
-          <span className="home-counter">{personIndex + 1} / {people.length}</span>
+          <span className="home-counter">{visiblePeople.length ? `${personIndex % visiblePeople.length + 1} / ${visiblePeople.length}` : "0 results"}</span>
         </div>
         {categoryOpen && <>
           <button className="category-dismiss" aria-label="Close filters" onClick={() => setCategoryOpen(false)}/>
@@ -89,11 +90,11 @@ function App() {
             <div className="category-popover-foot"><span>{selectedCategories.length} categories · {selectedGenders.length ? selectedGenders.length + " genders" : "All genders"}</span><button onClick={() => {setCategoryOpen(false);setPersonIndex(0);}}>Apply</button></div>
           </div>
         </>}
-        <article key={personIndex} className="profile-card profile-card-enter" onPointerDown={e => setDragStart(e.clientX)} onPointerUp={e => { if (dragStart !== null) { const delta = e.clientX - dragStart; if (Math.abs(delta) > 65) { if (delta < 0) notify("Skipped profile"); else notify("Connection request sent"); nextPerson(); } setDragStart(null); setDragOffset(0); } }} onPointerCancel={() => { setDragStart(null); setDragOffset(0); }} style={{touchAction:"pan-y",transform: dragStart === null ? undefined : `translateX(${dragOffset}px) rotate(${dragOffset / 24}deg)`}} onPointerMove={e => { if (dragStart !== null) setDragOffset(e.clientX-dragStart); }}>
+        {visiblePeople.length === 0 ? <div className="home-empty-state"><Sparkles size={25}/><strong>No profiles match these filters</strong><span>Try changing your categories or gender selection.</span></div> : <article key={person.name + "-" + personIndex} className="profile-card profile-card-enter" onPointerDown={e => setDragStart(e.clientX)} onPointerUp={e => { if (dragStart !== null) { const delta = e.clientX - dragStart; if (Math.abs(delta) > 65) { if (delta < 0) notify("Skipped profile"); else notify("Connection request sent"); nextPerson(); } setDragStart(null); setDragOffset(0); } }} onPointerCancel={() => { setDragStart(null); setDragOffset(0); }} style={{touchAction:"pan-y",transform: dragStart === null ? undefined : `translateX(${dragOffset}px) rotate(${dragOffset / 24}deg)`}} onPointerMove={e => { if (dragStart !== null) setDragOffset(e.clientX-dragStart); }}>
           <div className={`profile-art ${person.color}`}><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="profile-monogram">{person.initials}</div><span className="profile-badge"><span className="online-dot"/> Active recently</span><button className="more-button" onClick={() => notify("More profile actions")}><MoreHorizontal size={20}/></button></div>
           <div className="profile-info"><div className="profile-name-row"><div><h2>{person.name}</h2><span>{person.handle}</span></div><span className="age-pill">{person.gender}</span></div><p className="profile-bio">{person.bio}</p><div className="tag-row">{person.tags.map(t => <span className="tag" key={t}>{t}</span>)}</div><div className="profile-foot"><span><Users size={14}/> {person.mutuals} shared interests</span><span><Globe2 size={14}/> Community</span></div></div>
-        </article>
-        <div className="swipe-actions"><button className="round-action pass" onClick={() => {notify("Skipped profile");nextPerson();}} aria-label="Skip"><X size={23}/></button><button className="connect-action" onClick={() => {notify("Connection request sent");nextPerson();}}><Heart size={18} fill="currentColor"/> Connect</button><button className="round-action spark" onClick={() => notify("Intro highlight used")} aria-label="Highlight"><Sparkles size={20}/></button></div>
+        </article>}
+        {visiblePeople.length > 0 && <div className="swipe-actions"><button className="round-action pass" onClick={() => {notify("Skipped profile");nextPerson();}} aria-label="Skip"><X size={23}/></button><button className="connect-action" onClick={() => {notify("Connection request sent");nextPerson();}}><Heart size={18} fill="currentColor"/> Connect</button><button className="round-action spark" onClick={() => notify("Intro highlight used")} aria-label="Highlight"><Sparkles size={20}/></button></div>}
       </section>
     );
     if (tab === "Discover") return (
@@ -126,7 +127,7 @@ function App() {
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => notify("Settings coming soon")}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => notify("Privacy settings coming soon")}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
       </>
     );
-  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, liked, saved, postComposer, dragStart, dragOffset]);
+  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset]);
 
   if (chatOpen && activeChat) return (
     <div className="app-shell chat-shell"><header className="chat-header"><button className="icon-button" onClick={() => setChatOpen(null)}><ArrowLeft size={20}/></button><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span><i className="online-dot"/> Active recently</span></div><button className="plain-icon" onClick={() => notify("Conversation details")}><MoreHorizontal/></button></header><div className="chat-streak-banner"><AssetIcon src={iconAssets.chat}/><div><strong>{activeChat.streak} day chat streak</strong><span>Keep the conversation meaningful.</span></div></div><div className="chat-messages"><div className="day-divider">TODAY</div><div className="bubble received">Hey! I found a reference that might fit our story idea.<span>10:42</span></div><div className="bubble sent">Oh nice, send it over!<span>10:45</span></div><div className="bubble received">That plot idea sounds interesting!<span>10:46</span></div>{sent.map((s,i)=><div className="bubble sent" key={i}>{s}<span>now</span></div>)}</div><form className="chat-input" onSubmit={e=>{e.preventDefault();if(message.trim()){setSent(v=>[...v,message.trim()]);setMessage("");}}}><button type="button" className="plain-icon"><Plus/></button><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write a message..." /><button className="send-button" type="submit"><Send size={18}/></button></form></div>
