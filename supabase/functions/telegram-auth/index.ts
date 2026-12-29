@@ -20,6 +20,9 @@ const json = (body: unknown, status = 200) =>
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      "access-control-allow-origin": "*",
+      "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
+      "access-control-allow-methods": "POST, OPTIONS",
     },
   });
 
@@ -91,6 +94,13 @@ function makeUsername(telegramUsername: string | null, telegramId: string): stri
 }
 
 serve(async (request: Request) => {
+  if (request.method === "OPTIONS") return new Response("ok", {
+    headers: {
+      "access-control-allow-origin": "*",
+      "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
+      "access-control-allow-methods": "POST, OPTIONS",
+    },
+  });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !BOT_TOKEN) {
     return json({ error: "Authentication service is not configured" }, 500);
