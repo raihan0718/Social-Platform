@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import brandLogo from "../assets/brand/MSLOGO.webp";
+import brandLogo from "../assets/brand/MS-NOBG.webp";
 import matchIcon from "../assets/icons/Mutual-Match.webp";
 import loginStreakIcon from "../assets/icons/Login-Streak.webp";
 import chatStreakIcon from "../assets/icons/Chat-Streak.webp";
