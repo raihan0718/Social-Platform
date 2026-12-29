@@ -274,3 +274,59 @@
 @media(prefers-reduced-motion:reduce){
   .combined-filter-popover,.category-dismiss{animation:none}
 }
+
+
+/* UI polish: discovery search, live swipe feedback, comments and profile editing */
+.feed-search,.message-search{
+  display:flex;align-items:center;gap:10px;min-height:42px;padding:0 13px;
+  border:1px solid #ffffff12;border-radius:14px;background:#17131f;color:#988ca5;
+}
+.feed-search{margin:0 0 14px}
+.feed-search input,.message-search input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f1e9f8;
+  font-size:11px;
+}
+.feed-search input::placeholder,.message-search input::placeholder{color:#81778c}
+.feed-search button{display:grid;place-items:center;border:0;background:transparent;color:#aa9bb8}
+.activity-filter-tabs{display:flex;gap:7px;overflow-x:auto;margin:-7px 0 18px;padding:2px 0 5px;scrollbar-width:none}
+.activity-filter-tabs::-webkit-scrollbar{display:none}
+.activity-filter-tabs button{
+  flex:none;padding:8px 12px;border:1px solid #ffffff12;border-radius:20px;
+  background:#17131f;color:#a79caf;font-size:9px;transition:background .18s,border-color .18s,color .18s;
+}
+.activity-filter-tabs button.selected{background:#392748;border-color:#8f67ad;color:#f1ddff}
+.empty-state-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 18px;border:1px dashed #ffffff20;border-radius:18px;color:#a98bc9;text-align:center}
+.empty-state-card strong{font:700 12px Manrope;color:#eee5f5}
+.empty-state-card span{font-size:10px;color:#91869d}
+.swipe-feedback{
+  position:absolute;z-index:8;top:22%;padding:8px 14px;border:3px solid currentColor;border-radius:10px;
+  font:900 21px Manrope;letter-spacing:2px;opacity:0;pointer-events:none;transition:opacity .08s;
+}
+.swipe-feedback.skip{left:22px;color:#f19aab;transform:rotate(-12deg);opacity:1}
+.swipe-feedback.connect{right:22px;color:#b9e8c9;transform:rotate(12deg);opacity:1}
+.comment-sheet,.profile-edit-modal{
+  width:min(100%,520px);max-height:min(82dvh,760px);overflow:auto;
+  padding:20px 18px max(18px,env(safe-area-inset-bottom));
+  border:1px solid #76549366;border-bottom:0;border-radius:24px 24px 0 0;
+  background:linear-gradient(155deg,#251b30,#14111b 65%);box-shadow:0 -18px 60px #0008;
+  animation:profileSheetUp .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.comment-sheet{margin-top:auto}
+.profile-edit-modal{margin:auto;border:1px solid #76549366;border-radius:22px;max-height:88dvh}
+.comment-list{display:flex;flex-direction:column;gap:16px;min-height:120px;max-height:48dvh;overflow:auto;padding:14px 0}
+.comment-item{display:flex;align-items:flex-start;gap:10px}
+.comment-item>.avatar{width:34px;height:34px;flex:none}
+.comment-item>div{flex:1;min-width:0}
+.comment-item strong{font-size:10px;color:#f1e9f7}
+.comment-item p{margin:4px 0;font-size:10px;line-height:1.55;color:#c0b5ca}
+.comment-item span{font-size:8px;color:#83788e}
+.comment-compose{display:flex;gap:8px;align-items:center;padding-top:12px;border-top:1px solid #ffffff12}
+.comment-compose input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid #ffffff18;border-radius:13px;background:#0f0c15;color:#f4edf8;outline:0;font-size:10px}
+.comment-compose .send-button:disabled{opacity:.4;cursor:not-allowed}
+.profile-edit-modal label{display:flex;flex-direction:column;gap:7px;margin:15px 0;color:#bbaac9;font-size:10px;font-weight:700}
+.profile-edit-modal input,.profile-edit-modal textarea{
+  width:100%;padding:12px;border:1px solid #ffffff18;border-radius:12px;background:#100d17;color:#f5edf9;outline:0;font-size:11px;
+}
+.profile-edit-modal textarea{min-height:90px;resize:vertical}
+.modal-footnote{margin:12px 0 16px;color:#8e829b;font-size:9px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.comment-sheet,.profile-edit-modal{animation:none}}
