@@ -409,7 +409,7 @@
 
 
 /* Profile editor: animated custom select menus */
-.editor-select-wrap{position:relative;width:100%;z-index:1}
+.editor-select-wrap{position:relative;width:100%;z-index:auto}
 .editor-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:12px 13px;border:1px solid #ffffff18;border-radius:12px;background:#100d16;color:#f4eff9;text-align:left;font:inherit;font-size:13px;font-weight:400;transition:border-color .18s,background .18s,box-shadow .18s}
 .editor-select-trigger svg{color:#b99bd3;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .editor-select-trigger.is-open{border-color:#a879e8;background:#171020;box-shadow:0 0 0 3px #a879e81c}
