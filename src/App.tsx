@@ -1,4 +1,11 @@
 import { useMemo, useState } from "react";
+import brandLogo from "../assets/brand/MS-NOBG.webp";
+import matchIcon from "../assets/icons/Mutual-Match.webp";
+import loginStreakIcon from "../assets/icons/Login-Streak.webp";
+import chatStreakIcon from "../assets/icons/Chat-Streak.webp";
+import xpIcon from "../assets/icons/exp.webp";
+import levelIcon from "../assets/icons/Level.webp";
+import achievementIcon from "../assets/icons/Achievement.webp";
 import {
   ArrowLeft, Bell, Bookmark, Check, ChevronDown, ChevronRight, Compass, Flame,
   Heart, ImagePlus, MessageCircle, MoreHorizontal, Plus, Search, Send, Settings,
@@ -26,12 +33,12 @@ const chats = [
   { name: "Creative Circle", last: "Kai: shared the prompt", time: "2h", streak: 0, initials: "C", color: "blue", unread: false },
 ];
 const iconAssets = {
-  match: "/assets/icons/Mutual-Match.webp",
-  login: "/assets/icons/Login-Streak.webp",
-  chat: "/assets/icons/Chat-Streak.webp",
-  xp: "/assets/icons/exp.webp",
-  level: "/assets/icons/Level.webp",
-  badge: "/assets/icons/Achievement.webp",
+  match: matchIcon,
+  login: loginStreakIcon,
+  chat: chatStreakIcon,
+  xp: xpIcon,
+  level: levelIcon,
+  badge: achievementIcon,
 };
 
 function AssetIcon({ src, className = "" }: { src: string; className?: string }) {
@@ -121,7 +128,7 @@ function App() {
     );
     return (
       <>
-        <div className="profile-cover"><div className="cover-glow"/><img src="/assets/brand/MS-NOBG.webp" alt="Mutual Space" /></div>
+        <div className="profile-cover"><div className="cover-glow"/><img src={brandLogo} alt="Mutual Space" /></div>
         <div className="my-profile"><Avatar name="You" initials="Y" size="xl"/><button className="edit-profile" onClick={() => notify("Profile editor coming soon")}>Edit profile</button><h1>Your space<span className="title-dot">.</span></h1><p className="handle">@yourusername</p><p className="my-bio">A little corner for stories, ideas, and good company.</p><div className="profile-stats"><div><b>12</b><span>Connections</span></div><div><b>08</b><span>Posts</span></div><div><b>Lv. 04</b><span>Explorer</span></div></div></div>
         <div className="progress-card"><div className="progress-top"><span><AssetIcon src={iconAssets.level}/> Level 04 · Explorer</span><b>680 / 900 XP</b></div><div className="progress-track"><i/></div><div className="progress-bottom"><span>220 XP to next level</span><span><AssetIcon src={iconAssets.xp}/> +25 today</span></div></div>
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => notify("Settings coming soon")}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => notify("Privacy settings coming soon")}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
@@ -135,7 +142,7 @@ function App() {
 
   return (
     <div className={`app-shell ${tab === "Home" ? "home-shell" : ""}`}>
-      {tab !== "Home" && <header className="topbar"><div className="brand-lockup"><img src="/assets/brand/MS-NOBG.webp" alt="Mutual Space"/><div><strong>Mutual Space</strong><span>Your space to find your people.</span></div></div><div className="top-actions"><button className="streak-trigger" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><b>7</b></button><button className="icon-button" onClick={() => setTab("Activity")}><Bell size={19}/><i/></button></div></header>}
+      {tab !== "Home" && <header className="topbar"><div className="brand-lockup"><img src={brandLogo} alt="Mutual Space"/><div><strong>Mutual Space</strong><span>Your space to find your people.</span></div></div><div className="top-actions"><button className="streak-trigger" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><b>7</b></button><button className="icon-button" onClick={() => setTab("Activity")}><Bell size={19}/><i/></button></div></header>}
       <main className={`main-content ${tab === "Home" ? "home-main" : ""}`}>{content}</main>
       <nav className="bottom-nav">{nav.map(n=>{const Icon=n.icon;return <button key={n.name} className={tab===n.name?"active":""} onClick={()=>setTab(n.name)}>{n.name==="Profile"?<Avatar name="You" initials="Y" size="nav"/>:Icon&&<Icon size={20} strokeWidth={tab===n.name?2.4:1.8}/>}<span>{n.name}</span></button>})}</nav>
       {tab !== "Home" && <button className="floating-streak" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><span><b>7</b><small>day streak</small></span></button>}
