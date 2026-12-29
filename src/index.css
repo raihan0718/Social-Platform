@@ -208,3 +208,8 @@
 /* Give the preview sheet distinct collapsed and expanded heights */
 .profile-bottom-sheet{height:min(68dvh,720px);max-height:68dvh;transition:height .3s cubic-bezier(.2,.75,.25,1),max-height .3s cubic-bezier(.2,.75,.25,1),transform .16s ease-out;}
 .profile-bottom-sheet.expanded{height:94dvh;max-height:94dvh;}
+
+/* While dragging, remove easing so the sheet tracks the finger 1:1 */
+.profile-bottom-sheet.dragging{transition:none!important;animation:none!important;}
+.profile-bottom-sheet{transform:translate3d(0,0,0);backface-visibility:hidden;}
+.sheet-drag-zone{touch-action:none;}
