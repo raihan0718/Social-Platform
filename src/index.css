@@ -340,6 +340,16 @@
 .comment-backdrop{display:flex;align-items:flex-end;padding:0}
 .comment-backdrop .comment-sheet{margin:0 auto;width:min(100%,520px)}
 
+/* Compact anchored profile action menus */
+.profile-action-popover{position:absolute;z-index:24;width:230px;padding:7px 10px;border:1px solid #76549388;border-radius:17px;background:linear-gradient(150deg,#2a2035,#17121f);box-shadow:0 14px 40px #000b;animation:actionPopoverIn .16s ease-out both;transform-origin:top right}
+.profile-action-popover .profile-action-item{padding:9px 2px;gap:9px}
+.profile-action-popover .profile-action-icon{width:32px;height:32px;border-radius:10px}
+.profile-action-popover .profile-action-item strong{font-size:10px}
+.profile-action-popover .profile-action-item small{font-size:8px}
+.home-action-popover{top:174px;right:16px}
+.full-profile-action-popover{position:fixed;top:64px;right:max(14px,calc((100vw - 520px)/2 + 14px))}
+@keyframes actionPopoverIn{from{opacity:0;transform:translateY(-5px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.profile-action-popover{animation:none}}
 /* Profile safety actions: report and block */
 .full-profile-action-row{display:flex;gap:10px;margin-top:18px}
 .full-profile-action-row .connect-action{flex:1}
