@@ -31,3 +31,4 @@ jobs:
             exit 1
           fi
           supabase functions deploy telegram-webhook --project-ref xqkjxjefqruclpgnywkx --yes
+          supabase functions deploy register-telegram-webhook --project-ref xqkjxjefqruclpgnywkx --yes
