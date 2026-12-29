@@ -86,10 +86,6 @@ function App() {
   const [profileGender, setProfileGender] = useState<Gender>("Prefer not to say");
   const [profileTags, setProfileTags] = useState("Creative, Writing, Community");
   const [profileHobbies, setProfileHobbies] = useState("Reading, Music, Worldbuilding");
-  const [profileRole, setProfileRole] = useState("Switch");
-  const [profileCharacterRole, setProfileCharacterRole] = useState("");
-  const [profileGenres, setProfileGenres] = useState("Fantasy, Slice of life");
-  const [profileWritingStyle, setProfileWritingStyle] = useState("Semi-lit");
   const [profileLanguages, setProfileLanguages] = useState("Bahasa Indonesia, English");
   const [profileAvailability, setProfileAvailability] = useState("Active");
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -130,11 +126,8 @@ function App() {
           <label className="editor-field">Tags<input value={profileTags} onChange={e=>setProfileTags(e.target.value)} placeholder="Writing, Anime, Art"/><small>Separate each tag with a comma.</small></label>
           <label className="editor-field">Hobbies<input value={profileHobbies} onChange={e=>setProfileHobbies(e.target.value)} placeholder="Reading, Music, Photography"/></label>
         </section>
-        <section className="editor-section"><div className="editor-section-heading"><span>03</span><div><h2>RP profile</h2><p>Your creative preferences and storytelling style.</p></div></div>
-          <label className="editor-field">Story role preference<select value={profileRole} onChange={e=>setProfileRole(e.target.value)}><option>Lead</option><option>Follow</option><option>Switch</option><option>Flexible</option></select><small>Creative collaboration preference, not a relationship label.</small></label>
-          <label className="editor-field">Character role<input value={profileCharacterRole} onChange={e=>setProfileCharacterRole(e.target.value)} placeholder="e.g. Narrator, Worldbuilder, Character writer"/></label>
-          <label className="editor-field">Genres & themes<input value={profileGenres} onChange={e=>setProfileGenres(e.target.value)} placeholder="Fantasy, Mystery, Slice of life"/></label>
-          <label className="editor-field">Writing style<select value={profileWritingStyle} onChange={e=>setProfileWritingStyle(e.target.value)}>{["Casual","Semi-lit","Lit","Advanced lit","Flexible"].map(v=><option key={v}>{v}</option>)}</select></label>
+        <section className="editor-section"><div className="editor-section-heading"><span>03</span><div><h2>Content label</h2><p>Set the content standard for your profile.</p></div></div>
+          <label className="editor-field">Content rating<select value="SFW" required disabled><option value="SFW">SFW — Safe for Work</option></select><small>Only SFW profiles and content are allowed on Mutual Space.</small></label>
         </section>
         <section className="editor-section"><div className="editor-section-heading"><span>04</span><div><h2>Availability</h2><p>Let others know when you’re usually around.</p></div></div>
           <label className="editor-field">Languages<input value={profileLanguages} onChange={e=>setProfileLanguages(e.target.value)} placeholder="Bahasa Indonesia, English"/></label>
@@ -213,7 +206,7 @@ function App() {
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
       </>
     );
-  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, profileEditOpen, profileNickname, profileGender, profileTags, profileHobbies, profileRole, profileCharacterRole, profileGenres, profileWritingStyle, profileLanguages, profileAvailability, commentsByPost, allActivityRead, profileActionsOpen, reportOpen, blockConfirmOpen, reportReason, reportDetails, blockedProfiles]);
+  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, profileEditOpen, profileNickname, profileGender, profileTags, profileHobbies, profileLanguages, profileAvailability, commentsByPost, allActivityRead, profileActionsOpen, reportOpen, blockConfirmOpen, reportReason, reportDetails, blockedProfiles]);
 
   const fullProfileData = fullProfile ? (people.find(p => p.name === fullProfile) ?? { name: fullProfile, handle: fullProfile === "Mika" ? "@mikamakes" : "@renwrites", age: "16–17", bio: fullProfile === "Mika" ? "Building a fantasy setting and looking for creative people to exchange ideas with." : "Writing, character studies, and conversations about storytelling.", tags: ["Writing", "Creative", "Community"], initials: fullProfile.slice(0,1), color: fullProfile === "Mika" ? "rose" : "blue", mutuals: 6, gender: "Prefer not to say", categories: ["Creative", "Open Talk"] as string[] } ) : null;
 
