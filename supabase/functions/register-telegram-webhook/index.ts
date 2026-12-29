@@ -11,6 +11,14 @@ serve(async (req) => {
     return Response.json({ ok: false, error: "Required server secrets are missing." }, { status: 500 });
   }
 
+  // Telegram accepts only 1-256 characters from A-Z, a-z, 0-9, "_" and "-".
+  if (!/^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret)) {
+    return Response.json({
+      ok: false,
+      error: "TELEGRAM_WEBHOOK_SECRET format is invalid. Use 1-256 characters: letters, numbers, underscore, or hyphen."
+    }, { status: 400 });
+  }
+
   const webhookUrl = "https://xqkjxjefqruclpgnywkx.supabase.co/functions/v1/telegram-webhook";
   const response = await fetch(`https://api.telegram.org/bot${botToken}/setWebhook`, {
     method: "POST",
@@ -25,7 +33,13 @@ serve(async (req) => {
 
   const result = await response.json().catch(() => ({}));
   if (!response.ok || result.ok !== true) {
-    return Response.json({ ok: false, error: "Telegram rejected webhook registration.", telegram_status: response.status }, { status: 502 });
+    return Response.json({
+      ok: false,
+      error: "Telegram rejected webhook registration.",
+      telegram_status: response.status,
+      telegram_error_code: result.error_code ?? null,
+      telegram_description: result.description ?? "No description returned by Telegram."
+    }, { status: 502 });
   }
 
   return Response.json({ ok: true, message: "Telegram webhook registered." });
