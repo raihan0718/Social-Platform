@@ -30,5 +30,4 @@ jobs:
             echo "Missing GitHub Actions secret: SUPABASE_ACCESS_TOKEN"
             exit 1
           fi
-          supabase link --project-ref xqkjxjefqruclpgnywkx
           supabase functions deploy telegram-webhook --project-ref xqkjxjefqruclpgnywkx
