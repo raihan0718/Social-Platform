@@ -88,6 +88,8 @@ function App() {
   const [profileHobbies, setProfileHobbies] = useState("Reading, Music, Worldbuilding");
   const [profileLanguages, setProfileLanguages] = useState("Bahasa Indonesia, English");
   const [profileAvailability, setProfileAvailability] = useState("Active");
+  const [activeProfileSelect, setActiveProfileSelect] = useState<"gender" | "availability" | null>(null);
+  const [profileSelectClosing, setProfileSelectClosing] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showActivityStatus, setShowActivityStatus] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(true);
@@ -107,6 +109,11 @@ function App() {
     { name: "Profile" as Tab, icon: null },
   ];
   const notify = (text: string) => { setToast(text); window.setTimeout(() => setToast(""), 2100); };
+  const closeProfileSelect = () => {
+    if (!activeProfileSelect) return;
+    setProfileSelectClosing(true);
+    window.setTimeout(() => { setActiveProfileSelect(null); setProfileSelectClosing(false); }, 160);
+  };
   const nextPerson = () => setPersonIndex((v) => v + 1);
   const toggleLike = (i: number) => setLiked((v) => v.includes(i) ? v.filter(x => x !== i) : [...v, i]);
   const toggleSave = (i: number) => setSaved((v) => v.includes(i) ? v.filter(x => x !== i) : [...v, i]);
@@ -119,7 +126,7 @@ function App() {
         <section className="editor-section"><div className="editor-section-heading"><span>01</span><div><h2>Basic information</h2><p>How people will recognize you.</p></div></div>
           <label className="editor-field">Nickname<input value={profileNickname} onChange={e=>setProfileNickname(e.target.value)} maxLength={32} placeholder="What should people call you?"/></label>
           <label className="editor-field">Username<input value={profileHandle} onChange={e=>setProfileHandle(e.target.value)} maxLength={24} placeholder="@username"/></label>
-          <label className="editor-field">Gender<select value={profileGender} onChange={e=>setProfileGender(e.target.value as Gender)}>{genders.map(g=><option key={g}>{g}</option>)}</select><small>Choose what you’re comfortable displaying.</small></label>
+          <div className="editor-field"><span>Gender</span><div className="editor-select-wrap"><button type="button" className={`editor-select-trigger ${activeProfileSelect === "gender" ? "is-open" : ""}`} aria-expanded={activeProfileSelect === "gender"} onClick={()=>{setProfileSelectClosing(false);setActiveProfileSelect(v=>v === "gender" ? null : "gender");}}><span>{profileGender}</span><ChevronDown size={17}/></button>{activeProfileSelect === "gender" && <><button type="button" className="editor-select-dismiss" aria-label="Close gender options" onClick={closeProfileSelect}/><div className={`editor-select-menu ${profileSelectClosing ? "closing" : ""}`}>{genders.map(g=><button type="button" key={g} className={`editor-select-option ${profileGender === g ? "selected" : ""}`} onClick={()=>{setProfileGender(g);closeProfileSelect();}}><span>{g}</span>{profileGender === g && <Check size={16}/>}</button>)}</div></>}</div><small>Choose what you’re comfortable displaying.</small></div>
           <label className="editor-field">Bio<textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} maxLength={180} placeholder="Tell the community a little about yourself."/></label>
         </section>
         <section className="editor-section"><div className="editor-section-heading"><span>02</span><div><h2>Interests & hobbies</h2><p>Help people find things in common with you.</p></div></div>
@@ -128,7 +135,7 @@ function App() {
         </section>
         <section className="editor-section"><div className="editor-section-heading"><span>04</span><div><h2>Availability</h2><p>Let others know when you’re usually around.</p></div></div>
           <label className="editor-field">Languages<input value={profileLanguages} onChange={e=>setProfileLanguages(e.target.value)} placeholder="Bahasa Indonesia, English"/></label>
-          <label className="editor-field">Status<select value={profileAvailability} onChange={e=>setProfileAvailability(e.target.value)}><option>Active</option><option>Semi-active</option><option>On hiatus</option></select></label>
+          <div className="editor-field"><span>Availability</span><div className="editor-select-wrap"><button type="button" className={`editor-select-trigger ${activeProfileSelect === "availability" ? "is-open" : ""}`} aria-expanded={activeProfileSelect === "availability"} onClick={()=>{setProfileSelectClosing(false);setActiveProfileSelect(v=>v === "availability" ? null : "availability");}}><span>{profileAvailability}</span><ChevronDown size={17}/></button>{activeProfileSelect === "availability" && <><button type="button" className="editor-select-dismiss" aria-label="Close availability options" onClick={closeProfileSelect}/><div className={`editor-select-menu ${profileSelectClosing ? "closing" : ""}`}>{["Active","Semi-active","On hiatus"].map(status=><button type="button" key={status} className={`editor-select-option ${profileAvailability === status ? "selected" : ""}`} onClick={()=>{setProfileAvailability(status);closeProfileSelect();}}><span>{status}</span>{profileAvailability === status && <Check size={16}/>}</button>)}</div></>}</div></div>
         </section>
         <p className="editor-note">This is a UI preview. Your profile details will be saved to your account when the backend is connected.</p>
         <button className="editor-save-bottom" type="submit">Save changes</button>
@@ -198,12 +205,12 @@ function App() {
     return (
       <>
         <div className="profile-cover"><div className="cover-glow"/><img src={brandLogo} alt="Mutual Space" /></div>
-        <div className="my-profile"><Avatar name="You" initials="Y" size="xl"/><button className="edit-profile" onClick={() => setProfileEditOpen(true)}>Edit profile</button><h1>{profileName}<span className="title-dot">.</span></h1><p className="handle">{profileHandle}</p><p className="my-bio">{profileBio}</p><div className="my-profile-tags">{profileTags.split(",").map(t=>t.trim()).filter(Boolean).slice(0,8).map(t=><span key={t}>{t}</span>)}</div><div className="my-profile-details"><span>{profileGender}</span><span>{profileRole} storyteller</span><span>{profileWritingStyle}</span><span>{profileAvailability}</span></div><div className="profile-stats"><div><b>12</b><span>Connections</span></div><div><b>08</b><span>Posts</span></div><div><b>Lv. 04</b><span>Explorer</span></div></div></div>
+        <div className="my-profile"><Avatar name="You" initials="Y" size="xl"/><button className="edit-profile" onClick={() => setProfileEditOpen(true)}>Edit profile</button><h1>{profileName}<span className="title-dot">.</span></h1><p className="handle">{profileHandle}</p><p className="my-bio">{profileBio}</p><div className="my-profile-tags">{profileTags.split(",").map(t=>t.trim()).filter(Boolean).slice(0,8).map(t=><span key={t}>{t}</span>)}</div><div className="my-profile-detail-group"><strong>Hobbies</strong><div className="my-profile-tags hobby-tags">{profileHobbies.split(",").map(t=>t.trim()).filter(Boolean).slice(0,8).map(t=><span key={t}>{t}</span>)}</div></div><div className="my-profile-details"><span>{profileGender}</span><span>{profileLanguages.split(",").map(t=>t.trim()).filter(Boolean).join(" · ")}</span><span>{profileAvailability}</span></div><div className="profile-stats"><div><b>12</b><span>Connections</span></div><div><b>08</b><span>Posts</span></div><div><b>Lv. 04</b><span>Explorer</span></div></div></div>
         <div className="progress-card"><div className="progress-top"><span><AssetIcon src={iconAssets.level}/> Level 04 · Explorer</span><b>680 / 900 XP</b></div><div className="progress-track"><i/></div><div className="progress-bottom"><span>220 XP to next level</span><span><AssetIcon src={iconAssets.xp}/> +25 today</span></div></div>
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
       </>
     );
-  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, profileEditOpen, profileNickname, profileGender, profileTags, profileHobbies, profileLanguages, profileAvailability, commentsByPost, allActivityRead, profileActionsOpen, reportOpen, blockConfirmOpen, reportReason, reportDetails, blockedProfiles]);
+  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, profileEditOpen, profileNickname, profileGender, profileTags, profileHobbies, profileLanguages, profileAvailability, activeProfileSelect, profileSelectClosing, commentsByPost, allActivityRead, profileActionsOpen, reportOpen, blockConfirmOpen, reportReason, reportDetails, blockedProfiles]);
 
   const fullProfileData = fullProfile ? (people.find(p => p.name === fullProfile) ?? { name: fullProfile, handle: fullProfile === "Mika" ? "@mikamakes" : "@renwrites", age: "16–17", bio: fullProfile === "Mika" ? "Building a fantasy setting and looking for creative people to exchange ideas with." : "Writing, character studies, and conversations about storytelling.", tags: ["Writing", "Creative", "Community"], initials: fullProfile.slice(0,1), color: fullProfile === "Mika" ? "rose" : "blue", mutuals: 6, gender: "Prefer not to say", categories: ["Creative", "Open Talk"] as string[] } ) : null;
 
