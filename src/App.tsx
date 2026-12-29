@@ -82,6 +82,16 @@ function App() {
   const [profileName, setProfileName] = useState("Your space");
   const [profileBio, setProfileBio] = useState("A little corner for stories, ideas, and good company.");
   const [profileHandle, setProfileHandle] = useState("@yourusername");
+  const [profileNickname, setProfileNickname] = useState("Your space");
+  const [profileGender, setProfileGender] = useState<Gender>("Prefer not to say");
+  const [profileTags, setProfileTags] = useState("Creative, Writing, Community");
+  const [profileHobbies, setProfileHobbies] = useState("Reading, Music, Worldbuilding");
+  const [profileRole, setProfileRole] = useState("Switch");
+  const [profileCharacterRole, setProfileCharacterRole] = useState("");
+  const [profileGenres, setProfileGenres] = useState("Fantasy, Slice of life");
+  const [profileWritingStyle, setProfileWritingStyle] = useState("Semi-lit");
+  const [profileLanguages, setProfileLanguages] = useState("Bahasa Indonesia, English");
+  const [profileAvailability, setProfileAvailability] = useState("Active");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showActivityStatus, setShowActivityStatus] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(true);
@@ -106,6 +116,34 @@ function App() {
   const toggleSave = (i: number) => setSaved((v) => v.includes(i) ? v.filter(x => x !== i) : [...v, i]);
 
   const content = useMemo(() => {
+    if (tab === "Profile" && profileEditOpen) return (
+      <form className="profile-editor-page" onSubmit={e=>{e.preventDefault();setProfileName(profileNickname.trim() || "Your space");setProfileEditOpen(false);notify("Profile preview updated");}}>
+        <div className="profile-editor-top"><button type="button" className="editor-back" onClick={()=>setProfileEditOpen(false)}><ArrowLeft size={19}/><span>Back</span></button><div><span className="eyebrow">YOUR IDENTITY</span><h1>Edit profile</h1></div><button className="editor-save" type="submit">Save</button></div>
+        <div className="editor-photo-card"><Avatar name={profileNickname} initials={(profileNickname.trim()[0] || "Y").toUpperCase()} size="xl"/><div><strong>Profile photo</strong><span>Choose a photo that represents you.</span></div><button type="button" onClick={()=>notify("Photo upload will be added later")}>Change</button></div>
+        <section className="editor-section"><div className="editor-section-heading"><span>01</span><div><h2>Basic information</h2><p>How people will recognize you.</p></div></div>
+          <label className="editor-field">Nickname<input value={profileNickname} onChange={e=>setProfileNickname(e.target.value)} maxLength={32} placeholder="What should people call you?"/></label>
+          <label className="editor-field">Username<input value={profileHandle} onChange={e=>setProfileHandle(e.target.value)} maxLength={24} placeholder="@username"/></label>
+          <label className="editor-field">Gender<select value={profileGender} onChange={e=>setProfileGender(e.target.value as Gender)}>{genders.map(g=><option key={g}>{g}</option>)}</select><small>Choose what you’re comfortable displaying.</small></label>
+          <label className="editor-field">Bio<textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} maxLength={180} placeholder="Tell the community a little about yourself."/></label>
+        </section>
+        <section className="editor-section"><div className="editor-section-heading"><span>02</span><div><h2>Interests & hobbies</h2><p>Help people find things in common with you.</p></div></div>
+          <label className="editor-field">Tags<input value={profileTags} onChange={e=>setProfileTags(e.target.value)} placeholder="Writing, Anime, Art"/><small>Separate each tag with a comma.</small></label>
+          <label className="editor-field">Hobbies<input value={profileHobbies} onChange={e=>setProfileHobbies(e.target.value)} placeholder="Reading, Music, Photography"/></label>
+        </section>
+        <section className="editor-section"><div className="editor-section-heading"><span>03</span><div><h2>RP profile</h2><p>Your creative preferences and storytelling style.</p></div></div>
+          <label className="editor-field">Story role preference<select value={profileRole} onChange={e=>setProfileRole(e.target.value)}><option>Lead</option><option>Follow</option><option>Switch</option><option>Flexible</option></select><small>Creative collaboration preference, not a relationship label.</small></label>
+          <label className="editor-field">Character role<input value={profileCharacterRole} onChange={e=>setProfileCharacterRole(e.target.value)} placeholder="e.g. Narrator, Worldbuilder, Character writer"/></label>
+          <label className="editor-field">Genres & themes<input value={profileGenres} onChange={e=>setProfileGenres(e.target.value)} placeholder="Fantasy, Mystery, Slice of life"/></label>
+          <label className="editor-field">Writing style<select value={profileWritingStyle} onChange={e=>setProfileWritingStyle(e.target.value)}>{["Casual","Semi-lit","Lit","Advanced lit","Flexible"].map(v=><option key={v}>{v}</option>)}</select></label>
+        </section>
+        <section className="editor-section"><div className="editor-section-heading"><span>04</span><div><h2>Availability</h2><p>Let others know when you’re usually around.</p></div></div>
+          <label className="editor-field">Languages<input value={profileLanguages} onChange={e=>setProfileLanguages(e.target.value)} placeholder="Bahasa Indonesia, English"/></label>
+          <label className="editor-field">Status<select value={profileAvailability} onChange={e=>setProfileAvailability(e.target.value)}><option>Active</option><option>Semi-active</option><option>On hiatus</option></select></label>
+        </section>
+        <p className="editor-note">This is a UI preview. Your profile details will be saved to your account when the backend is connected.</p>
+        <button className="editor-save-bottom" type="submit">Save changes</button>
+      </form>
+    );
     if (tab === "Home") return (
       <section className="home-discovery">
         <div className="home-brand-row">
@@ -175,7 +213,7 @@ function App() {
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
       </>
     );
-  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, commentsByPost, allActivityRead, profileActionsOpen, reportOpen, blockConfirmOpen, reportReason, reportDetails, blockedProfiles]);
+  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, profileEditOpen, profileNickname, profileGender, profileTags, profileHobbies, profileRole, profileCharacterRole, profileGenres, profileWritingStyle, profileLanguages, profileAvailability, commentsByPost, allActivityRead, profileActionsOpen, reportOpen, blockConfirmOpen, reportReason, reportDetails, blockedProfiles]);
 
   const fullProfileData = fullProfile ? (people.find(p => p.name === fullProfile) ?? { name: fullProfile, handle: fullProfile === "Mika" ? "@mikamakes" : "@renwrites", age: "16–17", bio: fullProfile === "Mika" ? "Building a fantasy setting and looking for creative people to exchange ideas with." : "Writing, character studies, and conversations about storytelling.", tags: ["Writing", "Creative", "Community"], initials: fullProfile.slice(0,1), color: fullProfile === "Mika" ? "rose" : "blue", mutuals: 6, gender: "Prefer not to say", categories: ["Creative", "Open Talk"] as string[] } ) : null;
 
@@ -206,7 +244,7 @@ function App() {
       {reportOpen && <div className="modal-backdrop" onClick={()=>setReportOpen(false)}><section className="report-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">SAFETY FIRST</span><h2>Report profile</h2><p>Select the reason that best describes the issue.</p></div><button className="plain-icon" onClick={()=>setReportOpen(false)}><X/></button></div><div className="report-reasons">{["Inappropriate content","Harassment or bullying","Hate or discrimination","Spam or scam","Impersonation or fake profile","Underage safety concern","Other"].map(reason=><label className={reportReason===reason?"report-reason selected":"report-reason"} key={reason}><span>{reason}</span><input type="radio" name="report-reason" value={reason} checked={reportReason===reason} onChange={()=>setReportReason(reason)}/></label>)}</div><label className="report-details-label">Additional details <span>Optional</span><textarea value={reportDetails} onChange={e=>setReportDetails(e.target.value)} maxLength={500} placeholder="Share any context that may help our moderation team..."/></label><p className="modal-footnote">Please report only genuine concerns. If someone is in immediate danger, contact a trusted adult or local emergency services.</p><button className="connect-action full" onClick={()=>{setReportOpen(false);setReportDetails("");notify("Report submitted for review (UI preview)");}}>Submit report</button></section></div>}
       {blockConfirmOpen && <div className="modal-backdrop" onClick={()=>setBlockConfirmOpen(false)}><section className="block-confirm-modal" onClick={e=>e.stopPropagation()}><div className="block-confirm-icon"><Ban size={24}/></div><span className="eyebrow">YOUR SPACE, YOUR CHOICE</span><h2>Block {fullProfileData?.name || fullProfile || "this user"}?</h2><p>You won’t see each other in discovery or be able to message one another. You can unblock them later in settings.</p><div className="block-confirm-actions"><button className="profile-more-action" onClick={()=>setBlockConfirmOpen(false)}>Cancel</button><button className="block-confirm-button" onClick={()=>{const who=fullProfileData?.name || fullProfile || "Unknown";setBlockedProfiles(v=>v.includes(who)?v:[...v,who]);setBlockConfirmOpen(false);setFullProfile(null);notify("Profile blocked (UI preview)");}}>Block profile</button></div></section></div>}
       {commentPost !== null && <div className="modal-backdrop comment-backdrop" onClick={()=>setCommentPost(null)}><section className="comment-sheet" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">COMMUNITY</span><h2>Comments</h2></div><button className="plain-icon" onClick={()=>setCommentPost(null)}><X/></button></div><div className="comment-list"><div className="comment-item"><Avatar name={feed[commentPost]?.name || "Member"} initials={feed[commentPost]?.initials || "M"} color={feed[commentPost]?.color || "lavender"}/><div><strong>{feed[commentPost]?.name || "Community member"}</strong><p>Love this idea. Worldbuilding is always better when people share perspectives.</p><span>Earlier</span></div></div>{(commentsByPost[commentPost] || []).map((value,i)=><div className="comment-item" key={i}><Avatar name="You" initials="Y"/><div><strong>You</strong><p>{value}</p><span>Just now</span></div></div>)}</div><form className="comment-compose" onSubmit={e=>{e.preventDefault();if(commentDraft.trim()){setCommentsByPost(v=>({...v,[commentPost]:[...(v[commentPost]||[]),commentDraft.trim()]}));setCommentDraft("");}}}><input value={commentDraft} onChange={e=>setCommentDraft(e.target.value)} placeholder="Write a thoughtful comment..."/><button className="send-button" type="submit" disabled={!commentDraft.trim()}><Send size={17}/></button></form></section></div>}
-      {profileEditOpen && <div className="modal-backdrop" onClick={()=>setProfileEditOpen(false)}><form className="profile-edit-modal" onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();setProfileEditOpen(false);notify("Profile preview updated");}}><div className="modal-head"><div><span className="eyebrow">YOUR IDENTITY</span><h2>Edit profile</h2></div><button type="button" className="plain-icon" onClick={()=>setProfileEditOpen(false)}><X/></button></div><label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)} maxLength={32}/></label><label>Username<input value={profileHandle} onChange={e=>setProfileHandle(e.target.value)} maxLength={24}/></label><label>Bio<textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} maxLength={180}/></label><div className="modal-footnote">This is a local UI preview. Changes are not saved to an account yet.</div><button className="connect-action full" type="submit">Save preview</button></form></div>}
+
       {postComposer && <div className="modal-backdrop" onClick={()=>setPostComposer(false)}><section className="composer-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><h2>Create a post</h2><button className="plain-icon" onClick={()=>setPostComposer(false)}><X/></button></div><textarea value={postText} onChange={e=>setPostText(e.target.value)} placeholder="What would you like to share with your space?"/><div className="composer-bottom"><span><ImagePlus size={17}/> Add media <span className="muted">·</span> Add category</span><button className="connect-action" onClick={()=>{if(postText.trim()){setPostText("");setPostComposer(false);notify("Post published (demo)");}}}>Publish</button></div></section></div>}
       {toast && <div className="toast">{toast}</div>}
     </div>
