@@ -13,13 +13,13 @@ import {
 } from "lucide-react";
 
 type Tab = "Home" | "Discover" | "Messages" | "Activity" | "Profile";
-type Category = "Friends" | "Family" | "Group" | "RP Partner" | "Open Talk" | "Creative";
+type Category = "Friends" | "Family" | "Group" | "Soulmate" | "Open Talk" | "Creative";
 type Gender = "Man" | "Woman" | "Non-binary" | "Prefer not to say";
 const genders: Gender[] = ["Man", "Woman", "Non-binary", "Prefer not to say"];
 
-const categories: Category[] = ["Friends", "Family", "Group", "RP Partner", "Open Talk", "Creative"];
+const categories: Category[] = ["Friends", "Family", "Group", "Soulmate", "Open Talk", "Creative"];
 const people = [
-  { name: "Aster", handle: "@asterwrites", age: "16–17", bio: "building little worlds, one paragraph at a time. usually around for fantasy & slice of life.", tags: ["Fantasy", "Long-form", "English"], initials: "A", color: "lavender", mutuals: 8, gender: "Man", categories: ["Friends", "Creative", "RP Partner"] },
+  { name: "Aster", handle: "@asterwrites", age: "16–17", bio: "building little worlds, one paragraph at a time. usually around for fantasy & slice of life.", tags: ["Fantasy", "Long-form", "English"], initials: "A", color: "lavender", mutuals: 8, gender: "Man", categories: ["Friends", "Creative", "Soulmate"] },
   { name: "Nara", handle: "@nararchive", age: "16–17", bio: "looking for creative friends to brainstorm characters, plots, and worldbuilding.", tags: ["Worldbuilding", "OC", "Bahasa"], initials: "N", color: "rose", mutuals: 12, gender: "Woman", categories: ["Friends", "Family", "Open Talk"] },
   { name: "Kai", handle: "@kaipages", age: "16–17", bio: "casual writer. open to group projects, prompts, and sharing ideas.", tags: ["Modern AU", "Group RP", "Casual"], initials: "K", color: "blue", mutuals: 5, gender: "Non-binary", categories: ["Group", "Creative", "Open Talk"] },
 ];
