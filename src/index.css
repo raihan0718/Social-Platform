@@ -330,3 +330,15 @@
 .profile-edit-modal textarea{min-height:90px;resize:vertical}
 .modal-footnote{margin:12px 0 16px;color:#8e829b;font-size:9px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.comment-sheet,.profile-edit-modal{animation:none}}
+
+/* Settings and privacy preview */
+.settings-modal{width:min(calc(100% - 28px),480px);max-height:86dvh;overflow:auto;margin:auto;padding:20px 18px 18px;border:1px solid #76549366;border-radius:22px;background:linear-gradient(155deg,#251b30,#14111b 65%);box-shadow:0 18px 60px #0009;animation:profileSheetUp .25s cubic-bezier(.2,.8,.2,1) both}
+.settings-section{margin:20px 0 0}
+.settings-section>b{display:block;margin-bottom:8px;color:#a88bc0;font-size:8px;letter-spacing:1.5px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid #ffffff10}
+.settings-row>span{display:flex;flex-direction:column;gap:4px}
+.settings-row strong{font-size:10px;color:#eee5f5}
+.settings-row small{font-size:9px;line-height:1.4;color:#93889e}
+.settings-row input{width:17px;height:17px;accent-color:#a778cf;flex:none}
+.reduced-motion-preview *,.reduced-motion-preview *::before,.reduced-motion-preview *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){.settings-modal{animation:none}}
