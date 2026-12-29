@@ -99,3 +99,9 @@
 .home-brand-row img{width:58px;height:58px;padding:0;flex:none;object-fit:contain;border-radius:0;background:transparent;filter:drop-shadow(0 0 10px rgba(177,126,255,.4))}
 .home-brand-row strong{font-size:15px;letter-spacing:-.35px}
 .home-brand-row span{font-size:10px}
+
+
+/* Smooth screen transition when switching bottom navigation tabs */
+.nav-screen-enter{width:100%;min-height:100%;animation:navScreenEnter .28s cubic-bezier(.2,.7,.25,1) both;will-change:opacity,transform}
+@keyframes navScreenEnter{from{opacity:0;transform:translate3d(0,12px,0);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.nav-screen-enter{animation:none;will-change:auto}}
