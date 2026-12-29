@@ -169,7 +169,7 @@ function App() {
         <div className="profile-menu"><button onClick={() => notify("Achievements coming soon")}><AssetIcon src={iconAssets.badge}/> Achievements <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><Settings size={18}/> Settings <ChevronRight size={17}/></button><button onClick={() => setSettingsOpen(true)}><ShieldCheck size={18}/> Privacy & safety <ChevronRight size={17}/></button></div>
       </>
     );
-  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, commentsByPost]);
+  }, [tab, selectedCategories, categoryOpen, selectedGenders, personIndex, person, visiblePeople.length, liked, saved, postComposer, dragStart, dragOffset, feedTab, feedQuery, messageQuery, activityFilter, profileName, profileBio, profileHandle, commentsByPost, allActivityRead]);
 
   const fullProfileData = fullProfile ? (people.find(p => p.name === fullProfile) ?? { name: fullProfile, handle: fullProfile === "Mika" ? "@mikamakes" : "@renwrites", age: "16–17", bio: fullProfile === "Mika" ? "Building a fantasy setting and looking for creative people to exchange ideas with." : "Writing, character studies, and conversations about storytelling.", tags: ["Writing", "Creative", "Community"], initials: fullProfile.slice(0,1), color: fullProfile === "Mika" ? "rose" : "blue", mutuals: 6, gender: "Prefer not to say", categories: ["Creative", "Open Talk"] as string[] } ) : null;
 
@@ -185,7 +185,7 @@ function App() {
   );
 
   return (
-    <div className={`app-shell ${tab === "Home" ? "home-shell" : ""}`}>
+    <div className={`app-shell ${tab === "Home" ? "home-shell" : ""} ${reducedMotion ? "reduced-motion-preview" : ""}`}>
       {tab !== "Home" && <header className="topbar"><div className="brand-lockup"><img src={brandLogo} alt="Mutual Space"/><div><strong>Mutual Space</strong><span>Your space to find your people.</span></div></div><div className="top-actions"><button className="streak-trigger" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><b>7</b></button><button className="icon-button" onClick={() => setTab("Activity")}><Bell size={19}/><i/></button></div></header>}
       <main className={`main-content ${tab === "Home" ? "home-main" : ""}`}><div key={tab} className="nav-screen-enter">{content}</div></main>
       <nav className="bottom-nav">{nav.map(n=>{const Icon=n.icon;return <button key={n.name} className={tab===n.name?"active":""} onClick={()=>setTab(n.name)}>{n.name==="Profile"?<Avatar name="You" initials="Y" size="nav"/>:Icon&&<Icon size={20} strokeWidth={tab===n.name?2.4:1.8}/>}<span>{n.name}</span></button>})}</nav>
