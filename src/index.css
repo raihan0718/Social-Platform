@@ -57,3 +57,10 @@
  .home-main .profile-foot{margin-top:7px;padding-top:7px}
  .home-main .swipe-actions{margin:8px 0 5px}
 }
+
+.gender-filter-wrap{position:absolute;top:69px;right:16px;z-index:9}
+.gender-popover{width:min(290px,calc(100vw - 40px));padding:12px;border:1px solid #594269;border-radius:17px;background:linear-gradient(145deg,#261c31,#17131f);box-shadow:0 18px 50px #000b}
+.section-heading{position:relative}
+.icon-button.filter-active{border-color:#b78be1;color:#e2c6ff;background:#392747}
+.profile-card{transition:transform .18s ease;user-select:none;-webkit-user-select:none;cursor:grab}
+.profile-card:active{cursor:grabbing}
