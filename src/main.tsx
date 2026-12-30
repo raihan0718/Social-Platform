@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import App from "./App";
 import "./index.css";
+import startupLogo from "../assets/brand/MS-NOBG.webp";
 
 declare global {
   interface Window {
@@ -86,7 +87,7 @@ function Startup() {
         <div className="auth-startup-logo-wrap">
           <span className="auth-startup-orbit auth-startup-orbit-one" />
           <span className="auth-startup-orbit auth-startup-orbit-two" />
-          <img className="auth-startup-logo" src="/assets/brand/MS-NOBG.webp" alt="Mutual Space" />
+          <img className="auth-startup-logo" src={startupLogo} alt="Mutual Space" />
         </div>
         <p className="auth-startup-wordmark">MUTUAL SPACE</p>
         <h1>{status === "checking" ? "Your space is almost ready" : "Unable to connect"}</h1>
