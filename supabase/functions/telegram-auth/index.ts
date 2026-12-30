@@ -206,7 +206,8 @@ serve(async (request: Request) => {
 
   // Import the Telegram profile photo when Telegram exposes a photo_url.
   // The URL comes from Telegram's signed initData; store the image in the private profile-media bucket.
-  if (telegramUser.photoUrl) {
+  const { data: photoProfile } = await supabase.from("profiles").select("avatar_url").eq("id", userId).maybeSingle();
+  if (telegramUser.photoUrl && !photoProfile?.avatar_url) {
     try {
       const photoResponse = await fetch(telegramUser.photoUrl);
       if (photoResponse.ok) {
