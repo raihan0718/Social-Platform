@@ -436,7 +436,7 @@
 /* Profile editor finishing pass */
 .editor-photo-preview{width:58px;height:58px;flex:none;overflow:hidden;border-radius:18px;display:grid;place-items:center;background:#292033}
 .editor-photo-preview>img{width:100%;height:100%;object-fit:cover}
-.photo-change-button{position:relative;overflow:hidden;border:1px solid #9c72c966;background:#352541;color:#e5d3ff;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}
+.photo-change-button{position:relative;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;line-height:1.2;overflow:hidden;border:1px solid #9c72c966;background:#352541;color:#e5d3ff;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}
 .photo-change-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .editor-chip-editor{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-height:48px;padding:8px;border:1px solid #ffffff18;border-radius:13px;background:#100d16}
 .editor-chip-editor:focus-within{border-color:#a879e8;box-shadow:0 0 0 3px #a879e81c}
@@ -839,7 +839,7 @@
 .app-shell.light-theme .profile-editor-top{background:rgba(250,248,253,.92);border-bottom:1px solid #e9e1ef}
 .app-shell.light-theme .editor-banner-section{background:#fff;border-color:#e7deed}
 .app-shell.light-theme .editor-banner-preview{background:linear-gradient(125deg,#eee3f7,#f8f5fb 72%);border-color:#d7c7e4;color:#826d96}
-.app-shell.light-theme .editor-banner-preview.has-image{background-size:cover;background-position:center}
+.app-shell.light-theme .editor-banner-preview.has-image{background-size:cover;background-repeat:no-repeat}
 .app-shell.light-theme .editor-photo-preview{background:#f0e7f7;border:1px solid #e5d9ed}
 .app-shell.light-theme .editor-photo-card{box-shadow:0 7px 22px rgba(56,35,75,.055)}
 .app-shell.light-theme .editor-section,.app-shell.light-theme .editor-gallery{box-shadow:0 7px 22px rgba(56,35,75,.045)}
@@ -1325,3 +1325,9 @@
 .app-shell.light-theme .banner-crop-controls label{color:#55475f}
 .app-shell.light-theme .banner-crop-controls small{color:#81778b}
 .app-shell.light-theme .editor-chip-add{background:#f1e8f8;color:#704696;border-color:#e1d0ee}
+
+
+/* Banner editor alignment and crop-position support in both themes */
+.editor-banner-heading .photo-change-button{align-self:center;flex:0 0 auto;min-height:34px}
+.editor-banner-preview.has-image{background-repeat:no-repeat}
+.app-shell.light-theme .editor-banner-preview.has-image{background-position:var(--banner-crop-position,center)!important}
