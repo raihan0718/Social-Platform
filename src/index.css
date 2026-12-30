@@ -1315,3 +1315,13 @@
 .profile-editor-page .editor-field.is-select-open{position:relative;z-index:40}
 .profile-editor-page .editor-field.is-select-open .editor-select-wrap{z-index:41}
 .profile-editor-page .editor-field.is-select-open .editor-select-menu{z-index:43}
+
+/* Profile banner crop controls and chip add actions */
+.banner-crop-controls{display:flex;flex-direction:column;gap:9px;padding:2px 1px}
+.banner-crop-controls label{display:flex;align-items:center;gap:12px;justify-content:space-between;color:#cfc3da;font-size:10px;font-weight:650}
+.banner-crop-controls input[type=range]{flex:1;min-width:0;accent-color:#ad7bdd}
+.banner-crop-controls small{color:#93879e;font-size:10px;line-height:1.45}
+.editor-chip-add{flex:none;border:1px solid #a879e855;border-radius:9px;padding:7px 10px;background:#9c72c91c;color:#e0c6fa;font-size:10px;font-weight:750}
+.app-shell.light-theme .banner-crop-controls label{color:#55475f}
+.app-shell.light-theme .banner-crop-controls small{color:#81778b}
+.app-shell.light-theme .editor-chip-add{background:#f1e8f8;color:#704696;border-color:#e1d0ee}
