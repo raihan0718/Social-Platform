@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { supabase } from "./lib/supabase";
 import brandLogo from "../assets/brand/MS-NOBG.webp";
 import matchIcon from "../assets/icons/Mutual-Match.webp";
 import loginStreakIcon from "../assets/icons/Login-Streak.webp";
@@ -88,6 +89,10 @@ function App() {
   const [profileHobbies, setProfileHobbies] = useState("Reading, Music, Worldbuilding");
   const [profilePhoto, setProfilePhoto] = useState("");
   const [profileBanner, setProfileBanner] = useState("");
+  const [profilePhotoFile, setProfilePhotoFile] = useState<File | null>(null);
+  const [profileBannerFile, setProfileBannerFile] = useState<File | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [coinBalance] = useState(250);
   const [profileGallery, setProfileGallery] = useState<string[]>([]);
@@ -103,6 +108,38 @@ function App() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">(() => localStorage.getItem("ms-theme") === "light" ? "light" : "dark");
   useEffect(() => { localStorage.setItem("ms-theme", theme); }, [theme]);
+  useEffect(() => {
+    let active = true;
+    const loadProfile = async () => {
+      if (!supabase) return;
+      setProfileLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setProfileLoading(false); return; }
+      const { data, error } = await supabase.from("profiles").select("id,username,telegram_username,display_name,bio,avatar_url,banner_url,gender,interests,hobbies,language_codes,availability").eq("id", user.id).maybeSingle();
+      if (!active) return;
+      if (error) notify("Could not load your profile: " + error.message);
+      if (data) {
+        setProfileName(data.display_name || "Your space");
+        setProfileNickname(data.display_name || "Your space");
+        setProfileHandle(data.telegram_username ? "@"+data.telegram_username : "@"+data.username);
+        setProfileBio(data.bio || "");
+        setProfileGender((genders.includes(data.gender as Gender) ? data.gender : "Prefer not to say") as Gender);
+        setProfileTags((data.interests || []).join(", "));
+        setProfileHobbies((data.hobbies || []).join(", "));
+        setProfileLanguages((data.language_codes || []).join(", "));
+        setProfileAvailability(data.availability === "semi_active" ? "Semi-active" : data.availability === "hiatus" ? "On hiatus" : "Active");
+        const media = [data.avatar_url, data.banner_url].filter(Boolean) as string[];
+        const signed = await Promise.all(media.map(path => supabase.storage.from("profile-media").createSignedUrl(path, 60*60*24*6)));
+        if (!active) return;
+        if (data.avatar_url && signed[media.indexOf(data.avatar_url)]?.data?.signedUrl) setProfilePhoto(signed[media.indexOf(data.avatar_url)].data!.signedUrl);
+        if (data.banner_url && signed[media.indexOf(data.banner_url)]?.data?.signedUrl) setProfileBanner(signed[media.indexOf(data.banner_url)].data!.signedUrl);
+      }
+      setProfileLoading(false);
+    };
+    void loadProfile();
+    return () => { active = false; };
+  }, []);
+
   const [allActivityRead, setAllActivityRead] = useState(false);
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<string[]>([]);
@@ -129,14 +166,14 @@ function App() {
 
   const content = useMemo(() => {
     if (tab === "Profile" && profileEditOpen) return (
-      <form className="profile-editor-page" onSubmit={e=>{e.preventDefault();setProfileName(profileNickname.trim() || "Your space");setProfileEditOpen(false);notify("Profile preview updated");}}>
-        <div className="profile-editor-top"><button type="button" className="editor-back" onClick={()=>setProfileEditOpen(false)}><ArrowLeft size={19}/><span>Back</span></button><div><span className="eyebrow">YOUR IDENTITY</span><h1>Edit profile</h1></div><button className="editor-save" type="submit">Save</button></div>
-        <div className="editor-photo-card"><div className="editor-photo-preview">{profilePhoto ? <img src={profilePhoto} alt="Profile preview"/> : <Avatar name={profileNickname} initials={(profileNickname.trim()[0] || "Y").toUpperCase()} size="xl"/>}</div><div><strong>Profile photo</strong><span>Choose a photo that represents you.</span></div><label className="photo-change-button">Add photos<input type="file" accept="image/*" multiple onChange={e=>{const files=Array.from(e.target.files||[]);const valid=files.filter(f=>f.size<=5*1024*1024).slice(0,6-profileGallery.length);if(files.length!==valid.length)notify("Gallery supports up to 6 photos, 5 MB each");const urls=valid.map(f=>URL.createObjectURL(f));setProfileGallery(p=>[...p,...urls]);if(!profilePhoto&&urls[0])setProfilePhoto(urls[0]);e.target.value="";}}/></label></div>
-        <section className="editor-banner-section"><div className="editor-banner-heading"><div><strong>Profile banner</strong><small>Add a cover image to personalize your profile.</small></div><label className="photo-change-button">{profileBanner ? "Change banner" : "Add banner"}<input type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>8*1024*1024){notify("Banner image must be 8 MB or less");e.target.value="";return;}setProfileBanner(URL.createObjectURL(file));e.target.value="";}}/></label></div><div className={`editor-banner-preview ${profileBanner ? "has-image" : ""}`} style={profileBanner ? {backgroundImage:`linear-gradient(180deg,transparent 45%,rgba(10,8,14,.38)),url("${profileBanner}")`} : undefined}>{!profileBanner && <><ImagePlus size={22}/><span>Banner preview · recommended landscape image</span></>}</div>{profileBanner && <button type="button" className="editor-banner-remove" onClick={()=>setProfileBanner("")}>Remove banner</button>}</section>
+      <form className="profile-editor-page" onSubmit={async e=>{e.preventDefault();if(!supabase){notify("Open Mutual Space inside Telegram to save your profile.");return;}setProfileSaving(true);try{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)throw userError||new Error("Please sign in with Telegram first.");let avatarPath: string | undefined;let bannerPath: string | undefined;const upload=async(file:File,kind:"avatar"|"banner")=>{const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=`${user.id}/${kind}-${crypto.randomUUID()}.${ext}`;const {error}=await supabase!.storage.from("profile-media").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;return path;};if(profilePhotoFile)avatarPath=await upload(profilePhotoFile,"avatar");if(profileBannerFile)bannerPath=await upload(profileBannerFile,"banner");const payload:any={id:user.id,display_name:profileNickname.trim()||"Your space",bio:profileBio.trim(),gender:profileGender,interests:profileTags.split(",").map(x=>x.trim()).filter(Boolean),hobbies:profileHobbies.split(",").map(x=>x.trim()).filter(Boolean),language_codes:profileLanguages.split(",").map(x=>x.trim()).filter(Boolean),availability:profileAvailability==="Semi-active"?"semi_active":profileAvailability==="On hiatus"?"hiatus":"active"};if(avatarPath)payload.avatar_url=avatarPath;if(bannerPath)payload.banner_url=bannerPath;const {error}=await supabase.from("profiles").update(payload).eq("id",user.id);if(error)throw error;setProfileName(payload.display_name);if(avatarPath){const signed=await supabase.storage.from("profile-media").createSignedUrl(avatarPath,60*60*24*6);if(signed.data?.signedUrl)setProfilePhoto(signed.data.signedUrl);}if(bannerPath){const signed=await supabase.storage.from("profile-media").createSignedUrl(bannerPath,60*60*24*6);if(signed.data?.signedUrl)setProfileBanner(signed.data.signedUrl);}setProfilePhotoFile(null);setProfileBannerFile(null);setProfileEditOpen(false);notify("Profile saved to your account.");}catch(error){notify(error instanceof Error?error.message:"Unable to save profile.");}finally{setProfileSaving(false);}}}>
+        <div className="profile-editor-top"><button type="button" className="editor-back" onClick={()=>setProfileEditOpen(false)}><ArrowLeft size={19}/><span>Back</span></button><div><span className="eyebrow">YOUR IDENTITY</span><h1>Edit profile</h1></div><button className="editor-save" type="submit" disabled={profileSaving || profileLoading}>{profileSaving ? "Saving…" : "Save"}</button></div>
+        <div className="editor-photo-card"><div className="editor-photo-preview">{profilePhoto ? <img src={profilePhoto} alt="Profile preview"/> : <Avatar name={profileNickname} initials={(profileNickname.trim()[0] || "Y").toUpperCase()} size="xl"/>}</div><div><strong>Profile photo</strong><span>Choose a photo that represents you.</span></div><label className="photo-change-button">Add photos<input type="file" accept="image/*" multiple onChange={e=>{const files=Array.from(e.target.files||[]);const valid=files.filter(f=>f.size<=5*1024*1024).slice(0,6-profileGallery.length);if(files.length!==valid.length)notify("Gallery supports up to 6 photos, 5 MB each");const urls=valid.map(f=>URL.createObjectURL(f));setProfileGallery(p=>[...p,...urls]);if(!profilePhoto&&urls[0]){setProfilePhoto(urls[0]);setProfilePhotoFile(valid[0]||null);}e.target.value="";}}/></label></div>
+        <section className="editor-banner-section"><div className="editor-banner-heading"><div><strong>Profile banner</strong><small>Add a cover image to personalize your profile.</small></div><label className="photo-change-button">{profileBanner ? "Change banner" : "Add banner"}<input type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>8*1024*1024){notify("Banner image must be 8 MB or less");e.target.value="";return;}setProfileBanner(URL.createObjectURL(file));setProfileBannerFile(file);e.target.value="";}}/></label></div><div className={`editor-banner-preview ${profileBanner ? "has-image" : ""}`} style={profileBanner ? {backgroundImage:`linear-gradient(180deg,transparent 45%,rgba(10,8,14,.38)),url("${profileBanner}")`} : undefined}>{!profileBanner && <><ImagePlus size={22}/><span>Banner preview · recommended landscape image</span></>}</div>{profileBanner && <button type="button" className="editor-banner-remove" onClick={()=>setProfileBanner("")}>Remove banner</button>}</section>
         {profileGallery.length>0&&<div className="editor-gallery"><div className="editor-gallery-heading"><strong>Photo gallery</strong><small>Tap a photo to set it as your main picture.</small></div><div className="editor-gallery-grid">{profileGallery.map((src,i)=><div className={profilePhoto===src?"main":""} key={src}><button type="button" className="gallery-photo-select" onClick={()=>setProfilePhoto(src)}><img src={src} alt={"Gallery photo "+(i+1)}/>{profilePhoto===src&&<span>Main</span>}</button><button type="button" className="gallery-photo-remove" aria-label="Remove photo" onClick={()=>{setProfileGallery(p=>p.filter(x=>x!==src));if(profilePhoto===src)setProfilePhoto(profileGallery.find(x=>x!==src)||"");}}><X size={13}/></button></div>)}</div></div>}
         <section className="editor-section"><div className="editor-section-heading"><span>01</span><div><h2>Basic information</h2><p>How people will recognize you.</p></div></div>
           <label className="editor-field">Nickname<input value={profileNickname} onChange={e=>setProfileNickname(e.target.value)} maxLength={32} placeholder="What should people call you?"/></label>
-          <label className="editor-field">Username<input value={profileHandle} onChange={e=>setProfileHandle(e.target.value)} maxLength={24} placeholder="@username"/><small>Telegram username will be synced after Telegram account linking is connected.</small></label>
+          <label className="editor-field">Telegram username<input value={profileHandle} readOnly aria-readonly="true"/><small>Synced from Telegram and cannot be changed here.</small></label>
           <div className="editor-field"><span>Gender</span><div className="editor-select-wrap"><button type="button" className={`editor-select-trigger ${activeProfileSelect === "gender" ? "is-open" : ""}`} aria-expanded={activeProfileSelect === "gender"} onClick={()=>{setProfileSelectClosing(false);setActiveProfileSelect(v=>v === "gender" ? null : "gender");}}><span>{profileGender}</span><ChevronDown size={17}/></button>{activeProfileSelect === "gender" && <><button type="button" className="editor-select-dismiss" aria-label="Close gender options" onClick={closeProfileSelect}/><div className={`editor-select-menu ${profileSelectClosing ? "closing" : ""}`}>{genders.map(g=><button type="button" key={g} className={`editor-select-option ${profileGender === g ? "selected" : ""}`} onClick={()=>{setProfileGender(g);closeProfileSelect();}}><span>{g}</span>{profileGender === g && <Check size={16}/>}</button>)}</div></>}</div><small>Choose what you’re comfortable displaying.</small></div>
           <label className="editor-field">Bio<textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} maxLength={180} placeholder="Tell the community a little about yourself."/></label>
         </section>
@@ -148,8 +185,8 @@ function App() {
           <label className="editor-field">Languages<input value={profileLanguages} onChange={e=>setProfileLanguages(e.target.value)} placeholder="Bahasa Indonesia, English"/></label>
           <div className="editor-field"><span>Availability</span><div className="editor-select-wrap"><button type="button" className={`editor-select-trigger ${activeProfileSelect === "availability" ? "is-open" : ""}`} aria-expanded={activeProfileSelect === "availability"} onClick={()=>{setProfileSelectClosing(false);setActiveProfileSelect(v=>v === "availability" ? null : "availability");}}><span>{profileAvailability}</span><ChevronDown size={17}/></button>{activeProfileSelect === "availability" && <><button type="button" className="editor-select-dismiss" aria-label="Close availability options" onClick={closeProfileSelect}/><div className={`editor-select-menu ${profileSelectClosing ? "closing" : ""}`}>{["Active","Semi-active","On hiatus"].map(status=><button type="button" key={status} className={`editor-select-option ${profileAvailability === status ? "selected" : ""}`} onClick={()=>{setProfileAvailability(status);closeProfileSelect();}}><span>{status}</span>{profileAvailability === status && <Check size={16}/>}</button>)}</div></>}</div></div>
         </section>
-        <p className="editor-note">This is a UI preview. Your profile details will be saved to your account when the backend is connected.</p>
-        <button className="editor-save-bottom" type="submit">Save changes</button>
+        <p className="editor-note">{profileLoading ? "Loading your account profile…" : "Your changes are saved securely to your Mutual Space account."}</p>
+        <button className="editor-save-bottom" type="submit" disabled={profileSaving || profileLoading}>{profileSaving ? "Saving…" : "Save changes"}</button>
       </form>
     );
     if (tab === "Home") return (
