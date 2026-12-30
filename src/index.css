@@ -699,3 +699,68 @@
 .shop-panel-head{display:flex;justify-content:space-between;gap:12px}.shop-panel-head h2{margin:5px 0;font-size:22px}.shop-panel-head p{margin:0;color:#a79bad;font-size:11px}.shop-wallet{display:flex;align-items:center;gap:11px;margin-top:20px;padding:14px;border-radius:15px;background:linear-gradient(110deg,#30213e,#21192b);border:1px solid #b78ce52b;color:#d9b5ff}.shop-wallet div{display:flex;flex-direction:column;gap:3px}.shop-wallet small{font-size:10px;color:#a99bb5}.shop-wallet strong{font-size:15px;color:#f3eafa}.shop-coming-soon{min-height:155px;margin-top:14px;border:1px dashed #a887c544;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#b99bd7}.shop-coming-soon strong{font-size:13px;color:#eee5f5}.shop-coming-soon span{font-size:10px;color:#a99eaf}
 @keyframes shopFade{from{opacity:0}to{opacity:1}}@keyframes shopRise{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.shop-backdrop,.shop-panel{animation:none}}
+
+
+/* Light theme preview */
+.app-shell.light-theme{background:#f6f3fa;color:#292333;border-color:#e8e1ef}
+.app-shell.light-theme .topbar{background:rgba(250,248,253,.94);border-color:#e8e1ef}
+.app-shell.light-theme .brand-lockup strong,.app-shell.light-theme .home-brand-row strong{color:#292333}
+.app-shell.light-theme .brand-lockup span,.app-shell.light-theme .home-brand-row span{color:#81778d}
+.app-shell.light-theme .main-content{color:#292333}
+.app-shell.light-theme .section-heading h1,.app-shell.light-theme .profile-name-row h2,.app-shell.light-theme .my-profile h1{color:#292333}
+.app-shell.light-theme .section-heading p,.app-shell.light-theme .discover-meta,.app-shell.light-theme .home-counter{color:#81778d}
+.app-shell.light-theme .category-chip,.app-shell.light-theme .composer-teaser,.app-shell.light-theme .message-search,.app-shell.light-theme .progress-card{background:#fff;border-color:#e8e1ef;color:#62596d}
+.app-shell.light-theme .profile-card,.app-shell.light-theme .post-card{background:linear-gradient(145deg,#fff,#f5f1f9);border-color:#e6dced;box-shadow:0 12px 32px #37234b12}
+.app-shell.light-theme .profile-name-row>div>span,.app-shell.light-theme .handle,.app-shell.light-theme .post-author span,.app-shell.light-theme .chat-main p,.app-shell.light-theme .my-bio,.app-shell.light-theme .profile-stats span{color:#81778b}
+.app-shell.light-theme .profile-bio,.app-shell.light-theme .post-card>p{color:#62596b}
+.app-shell.light-theme .profile-foot,.app-shell.light-theme .post-actions{border-color:#eee8f3;color:#82798d}
+.app-shell.light-theme .home-filter-button,.app-shell.light-theme .category-picker{background:#fff;border-color:#e2d8eb;color:#51465f}
+.app-shell.light-theme .combined-filter-popover,.app-shell.light-theme .category-popover,.app-shell.light-theme .gender-popover{background:linear-gradient(145deg,#fff,#f5f0fa);border-color:#dfd2e9;box-shadow:0 18px 50px #30213c25}
+.app-shell.light-theme .category-popover-head b,.app-shell.light-theme .category-option{color:#51465f}
+.app-shell.light-theme .category-option{background:#f7f3fa;border-color:#e8e0ee}
+.app-shell.light-theme .category-option.selected{background:#eee2fa;color:#613d80;border-color:#c9a7e5}
+.app-shell.light-theme .bottom-nav{background:rgba(250,248,253,.96);border-color:#e8e1ef}
+.app-shell.light-theme .bottom-nav button{color:#91879d}
+.app-shell.light-theme .bottom-nav button.active{color:#8150ad}
+.app-shell.light-theme .floating-streak{background:linear-gradient(145deg,#fff,#f0e7f8);color:#49345b;border-color:#d8c2e8;box-shadow:0 8px 24px #37234b20}
+.app-shell.light-theme .floating-streak small{color:#82748e}
+.app-shell.light-theme .chat-row,.app-shell.light-theme .activity-row{border-color:#eae3ef}
+.app-shell.light-theme .chat-main strong,.app-shell.light-theme .activity-title-line strong,.app-shell.light-theme .activity-row strong{color:#342b40}
+.app-shell.light-theme .activity-overview,.app-shell.light-theme .activity-group-modern .activity-row.activity-card{background:linear-gradient(120deg,#fff,#f5f0fa);border-color:#e5d9ed;box-shadow:0 8px 20px #37234b0c}
+.app-shell.light-theme .activity-overview strong,.app-shell.light-theme .activity-title-line strong{color:#392d48}
+.app-shell.light-theme .activity-overview span,.app-shell.light-theme .activity-copy p{color:#786d83}
+.app-shell.light-theme .activity-icon{background:#eee4f7;border-color:#e0d3ec;color:#8053a5}
+.app-shell.light-theme .profile-cover{background:linear-gradient(130deg,#e8d8f4,#f6f1fa 70%)}
+.app-shell.light-theme .my-profile>.avatar{border-color:#f6f3fa}
+.app-shell.light-theme .edit-profile{background:#fff;border-color:#d9c9e5;color:#674584}
+.app-shell.light-theme .profile-menu button{color:#51465f;border-color:#e9e2ef}
+.app-shell.light-theme .profile-menu button svg:last-child{color:#9b8ca8}
+.app-shell.light-theme .shop-panel{background:#fff;color:#342b40;border-color:#e6dced}
+.app-shell.light-theme .shop-panel-head p,.app-shell.light-theme .shop-coming-soon span{color:#81778b}
+.app-shell.light-theme .shop-coming-soon{border-color:#d9c8e7}
+.app-shell.light-theme .shop-coming-soon strong{color:#49345b}
+.app-shell.light-theme .shop-wallet{background:linear-gradient(110deg,#f1e6fa,#e9ddf4);color:#8053a5}
+.app-shell.light-theme .shop-wallet strong{color:#49345b}
+.app-shell.light-theme .settings-modal{background:#fff;color:#342b40;border-color:#e6dced}
+.app-shell.light-theme .settings-section{border-color:#eee7f3}
+.app-shell.light-theme .settings-row strong{color:#392f45}
+.app-shell.light-theme .settings-row small,.app-shell.light-theme .modal-footnote{color:#81778b}
+.app-shell.light-theme .theme-switch{display:flex;gap:5px;padding:4px;border:1px solid #e5dbea;border-radius:12px;background:#f5f1f8}
+.app-shell.light-theme .theme-switch button{border:0;border-radius:9px;padding:7px 10px;background:transparent;color:#766a83;font-size:10px;font-weight:700}
+.app-shell.light-theme .theme-switch button.selected{background:#fff;color:#74469a;box-shadow:0 2px 8px #39264b18}
+.app-shell.light-theme .editor-section,.app-shell.light-theme .editor-banner-section,.app-shell.light-theme .editor-gallery,.app-shell.light-theme .editor-photo-card{background:#fff;border-color:#e8e0ee}
+.app-shell.light-theme .profile-editor-page,.app-shell.light-theme .editor-section-heading h2,.app-shell.light-theme .editor-photo-card strong,.app-shell.light-theme .editor-banner-heading strong{color:#342b40}
+.app-shell.light-theme .editor-field{color:#594d65}
+.app-shell.light-theme .editor-field input,.app-shell.light-theme .editor-field textarea,.app-shell.light-theme .editor-select-trigger,.app-shell.light-theme .editor-chip-editor{background:#faf8fc;color:#342b40;border-color:#e5dbea}
+.app-shell.light-theme .editor-select-menu{background:linear-gradient(155deg,#fff,#f5f0fa);border-color:#dfd2e9;box-shadow:0 16px 42px #30213c25}
+.app-shell.light-theme .editor-select-option{color:#51465f}
+.app-shell.light-theme .editor-select-option.selected{background:#eee2fa;color:#613d80}
+.app-shell.light-theme .editor-note,.app-shell.light-theme .editor-section-heading p,.app-shell.light-theme .editor-photo-card span,.app-shell.light-theme .editor-banner-heading small{color:#81778b}
+.app-shell.light-theme .coin-balance-button,.app-shell.light-theme .shop-trigger{background:#fff;color:#674584;border-color:#e3d8ec}
+.app-shell.light-theme .home-empty-state{background:radial-gradient(circle at 50% 35%,#f0e4f8,#fff 70%);border-color:#d8c2e8;color:#8053a5}
+.app-shell.light-theme .home-empty-state strong{color:#49345b}
+.app-shell.light-theme .home-empty-state span{color:#81778b}
+.theme-setting-row{align-items:center}
+.theme-switch{display:flex;gap:5px;padding:4px;border:1px solid #403448;border-radius:12px;background:#17131e;flex:none}
+.theme-switch button{display:flex;align-items:center;gap:5px;border:0;border-radius:9px;padding:7px 10px;background:transparent;color:#a99db5;font-size:10px;font-weight:700}
+.theme-switch button.selected{background:#3b2b49;color:#f1e4ff}
