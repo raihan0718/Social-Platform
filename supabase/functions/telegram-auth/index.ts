@@ -81,6 +81,7 @@ async function validateInitData(initData: string) {
       username: typeof user.username === "string" ? user.username.toLowerCase() : null,
       firstName: typeof user.first_name === "string" ? user.first_name : "Mutual Space User",
       lastName: typeof user.last_name === "string" ? user.last_name : "",
+      photoUrl: typeof user.photo_url === "string" ? user.photo_url : null,
     };
   } catch {
     return null;
@@ -189,9 +190,46 @@ serve(async (request: Request) => {
       updated_at: new Date().toISOString(),
     }).eq("telegram_user_id", telegramId);
 
-    await supabase.from("profiles").update({
+    const { data: existingProfile } = await supabase.from("profiles")
+      .select("display_name")
+      .eq("id", userId)
+      .maybeSingle();
+    const update: Record<string, unknown> = {
       telegram_username: telegramUser.username,
-    }).eq("id", userId);
+    };
+    const importedName = [telegramUser.firstName, telegramUser.lastName].filter(Boolean).join(" ").slice(0, 40);
+    if (!existingProfile?.display_name || existingProfile.display_name === "Your space") {
+      update.display_name = importedName || "Mutual Space User";
+    }
+    await supabase.from("profiles").update(update).eq("id", userId);
+  }
+
+  // Import the Telegram profile photo when Telegram exposes a photo_url.
+  // The URL comes from Telegram's signed initData; store the image in the private profile-media bucket.
+  if (telegramUser.photoUrl) {
+    try {
+      const photoResponse = await fetch(telegramUser.photoUrl);
+      if (photoResponse.ok) {
+        const contentType = photoResponse.headers.get("content-type")?.split(";")[0] ?? "image/jpeg";
+        if (["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
+          const bytes = new Uint8Array(await photoResponse.arrayBuffer());
+          if (bytes.byteLength > 0 && bytes.byteLength <= 5 * 1024 * 1024) {
+            const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+            const path = userId + "/telegram-avatar." + extension;
+            const { error: uploadError } = await supabase.storage.from("profile-media").upload(path, bytes, {
+              upsert: true,
+              contentType,
+              cacheControl: "3600",
+            });
+            if (!uploadError) {
+              await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
+            }
+          }
+        }
+      }
+    } catch (photoError) {
+      console.error("Telegram profile photo import failed", photoError);
+    }
   }
 
   const { data: link, error: linkError } = await supabase.auth.admin.generateLink({
