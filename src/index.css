@@ -1309,3 +1309,9 @@
 .app-shell.light-theme.home-shell .home-photo-actions .connect-action{
  background:linear-gradient(135deg,#b58bda,#9567c2)!important;color:#fff!important
 }
+
+
+/* Keep the open gender selector above the following Hobbies section. */
+.profile-editor-page .editor-field.is-select-open{position:relative;z-index:40}
+.profile-editor-page .editor-field.is-select-open .editor-select-wrap{z-index:41}
+.profile-editor-page .editor-field.is-select-open .editor-select-menu{z-index:43}
