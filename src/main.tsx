@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "./lib/supabase";
 import App from "./App";
 import "./index.css";
 import startupLogo from "../assets/brand/MS-NOBG.webp";
@@ -20,11 +20,6 @@ declare global {
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "https://xqkjxjefqruclpgnywkx.supabase.co";
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
-const supabase = SUPABASE_ANON_KEY
-  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
-    })
-  : null;
 
 function Startup() {
   const [status, setStatus] = useState<"checking" | "preview" | "ready" | "error">("checking");
