@@ -128,7 +128,7 @@ function App() {
         if (!active || !data) return;
         setProfileName(data.display_name || "Your space");
         setProfileNickname(data.display_name || "Your space");
-        setProfileHandle(data.telegram_username ? "@"+data.telegram_username : "@"+data.username);
+        setProfileHandle(data.telegram_username ? "@"+data.telegram_username : "No Telegram username");
         setProfileBio(data.bio || "");
         setProfileGender((genders.includes(data.gender as Gender) ? data.gender : "Prefer not to say") as Gender);
         setProfileTags((data.interests || []).join(", "));
@@ -195,7 +195,7 @@ function App() {
         {profileGallery.length>0&&<div className="editor-gallery"><div className="editor-gallery-heading"><strong>Photo gallery</strong><small>Tap a photo to set it as your main picture.</small></div><div className="editor-gallery-grid">{profileGallery.map((src,i)=><div className={profilePhoto===src?"main":""} key={src}><button type="button" className="gallery-photo-select" onClick={()=>setProfilePhoto(src)}><img src={src} alt={"Gallery photo "+(i+1)}/>{profilePhoto===src&&<span>Main</span>}</button><button type="button" className="gallery-photo-remove" aria-label="Remove photo" onClick={()=>{setProfileGallery(p=>p.filter(x=>x!==src));if(profilePhoto===src)setProfilePhoto(profileGallery.find(x=>x!==src)||"");}}><X size={13}/></button></div>)}</div></div>}
         <section className="editor-section"><div className="editor-section-heading"><span>01</span><div><h2>Basic information</h2><p>How people will recognize you.</p></div></div>
           <label className="editor-field">Nickname<input value={profileNickname} readOnly aria-readonly="true" maxLength={32}/><small>Your nickname is synced from your saved Mutual Space profile. Changing it will require a Name Change Card from the Shop.</small></label>
-          <label className="editor-field">Telegram username<input value={profileHandle} readOnly aria-readonly="true"/><small>Synced from Telegram and cannot be changed here.</small></label>
+          
           <div className={`editor-field ${activeProfileSelect === "gender" ? "is-select-open" : ""}`}><span>Gender</span><div className="editor-select-wrap"><button type="button" className={`editor-select-trigger ${activeProfileSelect === "gender" ? "is-open" : ""}`} aria-expanded={activeProfileSelect === "gender"} onClick={()=>{setProfileSelectClosing(false);setActiveProfileSelect(v=>v === "gender" ? null : "gender");}}><span>{profileGender}</span><ChevronDown size={17}/></button>{activeProfileSelect === "gender" && <><button type="button" className="editor-select-dismiss" aria-label="Close gender options" onClick={closeProfileSelect}/><div className={`editor-select-menu ${profileSelectClosing ? "closing" : ""}`}>{genders.map(g=><button type="button" key={g} className={`editor-select-option ${profileGender === g ? "selected" : ""}`} onClick={()=>{setProfileGender(g);closeProfileSelect();}}><span>{g}</span>{profileGender === g && <Check size={16}/>}</button>)}</div></>}</div><small>Choose what you’re comfortable displaying.</small></div>
           <label className="editor-field">Bio<textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} maxLength={180} placeholder="Tell the community a little about yourself."/></label>
         </section>
