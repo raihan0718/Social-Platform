@@ -240,7 +240,7 @@ function App() {
   );
 
   return (
-    <div className={`app-shell ${tab === "Home" ? "home-shell" : ""} ${reducedMotion ? "reduced-motion-preview" : ""} ${theme === "light" ? "light-theme" : ""}`}>
+    <div className={`app-shell ${tab === "Home" ? "home-shell" : ""} ${reducedMotion ? "reduced-motion-preview" : ""} ${theme === "light" ? "light-theme" : ""} ${profileEditOpen ? "profile-editing" : ""}`}>
       {tab !== "Home" && <header className="topbar"><div className="brand-lockup"><img src={brandLogo} alt="Mutual Space"/><div><strong>Mutual Space</strong><span>Your space to find your people.</span></div></div><div className="top-actions"><button className="streak-trigger" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><b>7</b></button><button className="coin-balance-button" onClick={() => setShopOpen(true)} aria-label="Coin balance"><Coins size={17}/><b>{coinBalance}</b></button><button className="shop-trigger" onClick={() => setShopOpen(true)} aria-label="Open item shop"><ShoppingBag size={19}/></button></div></header>}
       <main className={`main-content ${tab === "Home" ? "home-main" : ""}`}><div key={tab} className="nav-screen-enter">{content}</div></main>
       <nav className="bottom-nav">{nav.map(n=>{const Icon=n.icon;return <button key={n.name} className={tab===n.name?"active":""} onClick={()=>setTab(n.name)}>{n.name==="Profile"?<Avatar name="You" initials="Y" size="nav"/>:Icon&&<Icon size={20} strokeWidth={tab===n.name?2.4:1.8}/>}<span>{n.name}</span></button>})}</nav>
