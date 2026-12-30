@@ -82,12 +82,22 @@ function Startup() {
 
   return (
     <main className="auth-startup-screen">
-      <div className="auth-startup-card">
-        <div className="auth-startup-mark">MS</div>
-        <p className="eyebrow">MUTUAL SPACE</p>
-        <h1>{status === "checking" ? "Connecting your space…" : "Couldn’t sign you in"}</h1>
-        <p>{status === "checking" ? "Verifying your Telegram account securely." : error}</p>
-        {status === "error" && <button type="button" onClick={() => window.location.reload()}>Try again</button>}
+      <div className={`auth-startup-content ${status === "error" ? "has-error" : ""}`}>
+        <div className="auth-startup-logo-wrap">
+          <span className="auth-startup-orbit auth-startup-orbit-one" />
+          <span className="auth-startup-orbit auth-startup-orbit-two" />
+          <img className="auth-startup-logo" src="/assets/brand/MS-NOBG.webp" alt="Mutual Space" />
+        </div>
+        <p className="auth-startup-wordmark">MUTUAL SPACE</p>
+        <h1>{status === "checking" ? "Your space is almost ready" : "Unable to connect"}</h1>
+        <p className="auth-startup-description">{status === "checking" ? "Securely connecting your Telegram account." : error}</p>
+        {status === "checking" ? (
+          <div className="auth-startup-progress" role="progressbar" aria-label="Connecting to Mutual Space">
+            <span />
+          </div>
+        ) : (
+          <button type="button" onClick={() => window.location.reload()}>Try again</button>
+        )}
       </div>
     </main>
   );
