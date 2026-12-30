@@ -1076,3 +1076,113 @@
 @media(prefers-reduced-motion:reduce){
  .app-shell *,.app-shell *::before,.app-shell *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Light mode completeness: dialogs, action sheets, buttons and chat room */
+.app-shell.light-theme .settings-modal,
+.app-shell.light-theme .streak-modal,
+.app-shell.light-theme .report-modal,
+.app-shell.light-theme .block-confirm-modal,
+.app-shell.light-theme .comment-sheet,
+.app-shell.light-theme .composer-modal,
+.app-shell.light-theme .profile-action-sheet,
+.app-shell.light-theme .shop-panel,
+.app-shell.light-theme .profile-bottom-sheet{
+ background:#fff!important;color:#352b40!important;border:1px solid #e7deed!important;
+}
+.app-shell.light-theme .settings-section>b{color:#8865a4}
+.app-shell.light-theme .settings-row{border-color:#eee8f2}
+.app-shell.light-theme .settings-row strong,
+.app-shell.light-theme .settings-row>span{color:#40354b}
+.app-shell.light-theme .settings-row small{color:#81768b}
+.app-shell.light-theme .theme-switch{background:#f1ebf5;border:1px solid #e6ddeb}
+.app-shell.light-theme .theme-switch button{color:#776b82}
+.app-shell.light-theme .theme-switch button.selected{background:#fff;color:#704696}
+.app-shell.light-theme .modal-close{background:#f1ebf5;color:#6c5a7a}
+.app-shell.light-theme .streak-modal>p{color:#786e82}
+.app-shell.light-theme .week-days div{color:#81768b}
+.app-shell.light-theme .week-days i{background:#f0e8f5;color:#8055a0}
+.app-shell.light-theme .week-days .done i{background:#9870b7;color:#fff}
+.app-shell.light-theme .week-days .today i{background:#f7effc;border-color:#b58bd4;color:#8055a0;box-shadow:none}
+.app-shell.light-theme .streak-note{background:#f5eff9;color:#785196}
+.app-shell.light-theme .report-reason{background:#faf8fc!important;border-color:#e7deed!important;color:#4b4055!important}
+.app-shell.light-theme .report-reason.selected{background:#f0e5f8!important;border-color:#c9a8df!important;color:#68418a!important}
+.app-shell.light-theme .report-details-label{color:#584b64}
+.app-shell.light-theme .report-details-label>span{color:#85798f}
+.app-shell.light-theme .report-details-label textarea,
+.app-shell.light-theme .composer-modal textarea{background:#faf8fc;color:#382e43;border-color:#e5dce9}
+.app-shell.light-theme .profile-more-action{background:#f5f0f8!important;border-color:#e5dce9!important;color:#584767!important}
+.app-shell.light-theme .block-confirm-button{background:#b95768;color:#fff}
+.app-shell.light-theme .block-confirm-icon{background:#faedf0;color:#b95768}
+.app-shell.light-theme .profile-action-item{color:#44394f}
+.app-shell.light-theme .profile-action-item small{color:#82768e}
+.app-shell.light-theme .profile-action-item.danger{color:#b44c5a}
+.app-shell.light-theme .shop-wallet{background:#f4eef8;color:#63447b;border-color:#e5d8ed}
+.app-shell.light-theme .shop-coming-soon{background:#faf8fc;color:#796d83;border-color:#eee7f2}
+.app-shell.light-theme .modal-head .plain-icon,
+.app-shell.light-theme .shop-panel-head .plain-icon{background:#f4eff7;color:#756482}
+.app-shell.light-theme .comment-item strong{color:#40354b}
+.app-shell.light-theme .comment-item p{color:#746a7d}
+.app-shell.light-theme .comment-item span{color:#998fa1}
+.app-shell.light-theme .comment-compose{background:#faf8fc;border-color:#e7deed}
+.app-shell.light-theme .comment-compose input{background:transparent;color:#382e43}
+.app-shell.light-theme .editor-select-dismiss{background:rgba(38,28,48,.22)}
+.app-shell.light-theme .editor-select-menu{background:#fff!important;color:#40354b!important}
+.app-shell.light-theme .editor-select-option{background:#fff;color:#44394f}
+.app-shell.light-theme .editor-select-option:hover,
+.app-shell.light-theme .editor-select-option.selected{background:#f1e8f7;color:#704696}
+.app-shell.light-theme .home-action-popover,
+.app-shell.light-theme .profile-action-popover,
+.app-shell.light-theme .full-profile-action-popover{background:#fff;color:#40354b;border-color:#e7deed;box-shadow:0 14px 38px rgba(48,34,60,.16)}
+.app-shell.light-theme .profile-action-item,
+.app-shell.light-theme .full-profile-action-row{color:#44394f;border-color:#eee8f2}
+.app-shell.light-theme .profile-action-item small,
+.app-shell.light-theme .full-profile-action-row small{color:#82768e}
+.app-shell.light-theme .profile-action-item.danger,
+.app-shell.light-theme .full-profile-action-row.danger{color:#b44c5a}
+.app-shell.light-theme .category-popover-foot,
+.app-shell.light-theme .category-popover-head{color:#51465f;border-color:#eee8f2}
+.app-shell.light-theme .category-dismiss{background:rgba(38,28,48,.22)}
+
+/* Chat room was rendered outside the themed app shell; now theme its complete layout */
+.app-shell.chat-shell.light-theme{background:#f7f4fa!important;color:#352b40!important}
+.app-shell.chat-shell.light-theme .chat-header{
+ background:rgba(251,249,253,.96)!important;border-color:#e8e0ed!important;color:#352b40
+}
+.app-shell.chat-shell.light-theme .chat-header strong{color:#352b40!important}
+.app-shell.chat-shell.light-theme .chat-header span{color:#81768b!important}
+.app-shell.chat-shell.light-theme .chat-header .icon-button,
+.app-shell.chat-shell.light-theme .chat-header .plain-icon{color:#6e5b7c;background:#f1ebf5}
+.app-shell.chat-shell.light-theme .chat-streak-banner{
+ background:#f0e7f7!important;border-color:#e0d0eb!important
+}
+.app-shell.chat-shell.light-theme .chat-streak-banner strong{color:#68468a!important}
+.app-shell.chat-shell.light-theme .chat-streak-banner span{color:#82748e!important}
+.app-shell.chat-shell.light-theme .chat-messages{background:#f7f4fa}
+.app-shell.chat-shell.light-theme .day-divider{color:#95899f!important}
+.app-shell.chat-shell.light-theme .bubble.received{
+ background:#fff!important;border:1px solid #e8e0ed!important;color:#40354b!important;
+ box-shadow:0 3px 10px rgba(61,39,78,.045)
+}
+.app-shell.chat-shell.light-theme .bubble.sent{
+ background:linear-gradient(135deg,#a77bc8,#8055a7)!important;color:#fff!important;
+ border:0!important
+}
+.app-shell.chat-shell.light-theme .bubble span{color:rgba(255,255,255,.76)}
+.app-shell.chat-shell.light-theme .bubble.received span{color:#96899f}
+.app-shell.chat-shell.light-theme .chat-input{
+ background:rgba(251,249,253,.98)!important;border-color:#e8e0ed!important
+}
+.app-shell.chat-shell.light-theme .chat-input input{
+ background:#fff!important;border:1px solid #e5dce9!important;color:#382e43!important
+}
+.app-shell.chat-shell.light-theme .chat-input input::placeholder{color:#a49aaa}
+.app-shell.chat-shell.light-theme .chat-input .plain-icon{color:#766582}
+.app-shell.chat-shell.light-theme .chat-input .send-button{background:#9568bd!important;color:#fff!important}
+.app-shell.chat-shell.light-theme .online-dot{box-shadow:0 0 0 3px rgba(67,164,117,.12)}
+@media(prefers-reduced-motion:reduce){
+ .app-shell.light-theme .settings-modal,.app-shell.light-theme .streak-modal,
+ .app-shell.light-theme .report-modal,.app-shell.light-theme .block-confirm-modal,
+ .app-shell.light-theme .comment-sheet,.app-shell.light-theme .composer-modal,
+ .app-shell.light-theme .profile-action-sheet{animation:none!important}
+}
