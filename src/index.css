@@ -764,3 +764,70 @@
 .theme-switch{display:flex;gap:5px;padding:4px;border:1px solid #403448;border-radius:12px;background:#17131e;flex:none}
 .theme-switch button{display:flex;align-items:center;gap:5px;border:0;border-radius:9px;padding:7px 10px;background:transparent;color:#a99db5;font-size:10px;font-weight:700}
 .theme-switch button.selected{background:#3b2b49;color:#f1e4ff}
+
+
+/* Light theme: Home and shared component contrast/spacing correction */
+.app-shell.light-theme.home-shell{background:#f6f3fa;color:#30283a}
+.app-shell.light-theme .home-discovery{color:#30283a}
+.app-shell.light-theme .home-brand-row strong{color:#30283a}
+.app-shell.light-theme .home-brand-row span{color:#786d83}
+.app-shell.light-theme .home-filter-button{background:#fff;color:#51445f;border-color:#dfd3e8;box-shadow:0 3px 12px #38234b0a}
+.app-shell.light-theme .home-filter-button.open{background:#f0e6f8;border-color:#b995d2;color:#573875}
+.app-shell.light-theme .home-counter{color:#776b83}
+.app-shell.light-theme .home-photo-card{border:1px solid #e4d9ec;background:#fff;box-shadow:0 14px 36px #39234b20}
+.app-shell.light-theme .home-photo-card .profile-art{filter:saturate(.88)}
+.app-shell.light-theme .home-photo-card .profile-badge{background:rgba(255,255,255,.94);color:#51445f;border:1px solid #e7ddec;box-shadow:0 3px 12px #24152b18}
+.app-shell.light-theme .home-photo-card .more-button{background:rgba(255,255,255,.94);color:#51445f;border:1px solid #e7ddec}
+.app-shell.light-theme .home-photo-overlay{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(250,247,252,.78) 24%,#faf7fc 54%,#faf7fc 100%);color:#30283a}
+.app-shell.light-theme .home-photo-identity .profile-name-row h2{color:#30283a;text-shadow:none}
+.app-shell.light-theme .home-photo-identity .profile-name-row span{color:#786d83}
+.app-shell.light-theme .home-photo-identity .profile-bio{color:#554a60}
+.app-shell.light-theme .home-photo-identity .tag{background:#eee5f5;border:1px solid #e0d3e9;color:#674985}
+.app-shell.light-theme .home-photo-identity .profile-foot{border-color:#e5dce9;color:#786d83}
+.app-shell.light-theme .home-view-profile{color:#674985}
+.app-shell.light-theme .home-photo-actions{background:linear-gradient(180deg,#faf7fc,#f7f2fa)}
+.app-shell.light-theme .home-photo-actions .round-action.pass{background:#fff;border-color:#e7dceE;color:#776080;box-shadow:0 5px 16px #38234b12}
+.app-shell.light-theme .home-photo-actions .round-action.spark{background:#fff;border-color:#e7dcee;color:#8756b0;box-shadow:0 5px 16px #38234b12}
+.app-shell.light-theme .home-photo-actions .connect-action{box-shadow:0 7px 18px #6e469329}
+.app-shell.light-theme .home-action-popover{background:#fff;border-color:#e6dcec;box-shadow:0 16px 40px #30213c25}
+.app-shell.light-theme .home-action-popover .profile-action-item{color:#45384f}
+.app-shell.light-theme .home-action-popover .profile-action-item small{color:#83778d}
+.app-shell.light-theme .category-dismiss{background:rgba(40,28,49,.18)}
+.app-shell.light-theme .combined-filter-popover{background:linear-gradient(145deg,#fff,#f7f2fa);border-color:#e2d6eb;color:#40334d;box-shadow:0 18px 48px #30213c25}
+.app-shell.light-theme .category-popover-head b{color:#40334d}
+.app-shell.light-theme .category-popover-head small{color:#83778d}
+.app-shell.light-theme .category-popover-head button,.app-shell.light-theme .category-popover-foot button{color:#754b96}
+.app-shell.light-theme .filter-section-label{color:#8b65a7}
+.app-shell.light-theme .category-popover-foot{border-color:#e9e0ef;color:#83778d}
+.app-shell.light-theme .home-empty-state{background:radial-gradient(circle at 50% 35%,#eee2f6,#fff 72%);border-color:#d9c8e7;color:#8053a5}
+.app-shell.light-theme .home-empty-state strong{color:#49345b}
+.app-shell.light-theme .home-empty-state span{color:#766a81}
+.app-shell.light-theme .profile-bottom-sheet,.app-shell.light-theme .streak-modal,.app-shell.light-theme .report-modal,.app-shell.light-theme .block-confirm-modal,.app-shell.light-theme .comment-sheet{background:#fff;color:#342b40;border-color:#e6dced}
+.app-shell.light-theme .profile-bottom-sheet h2,.app-shell.light-theme .streak-modal h2,.app-shell.light-theme .report-modal h2,.app-shell.light-theme .block-confirm-modal h2,.app-shell.light-theme .comment-sheet h2{color:#342b40}
+.app-shell.light-theme .profile-bottom-sheet p,.app-shell.light-theme .streak-modal p,.app-shell.light-theme .block-confirm-modal p,.app-shell.light-theme .comment-item p{color:#665a72}
+.app-shell.light-theme .profile-bottom-sheet .sheet-drag-zone span,.app-shell.light-theme .comment-item span{color:#8a7e94}
+.app-shell.light-theme .profile-bottom-sheet .sheet-profile-section{border-color:#eee7f2}
+.app-shell.light-theme .profile-bottom-sheet .sheet-profile-section>b{color:#51445f}
+.app-shell.light-theme .profile-bottom-sheet .sheet-profile-details{color:#766a81}
+.app-shell.light-theme .profile-bottom-sheet .sheet-profile-details b{color:#51445f}
+.app-shell.light-theme .report-reason{background:#faf8fc;border-color:#e9e1ef;color:#51445f}
+.app-shell.light-theme .report-reason.selected{background:#f1e8f8;border-color:#c8a9df}
+.app-shell.light-theme .report-details-label textarea,.app-shell.light-theme .comment-compose input{background:#faf8fc;border-color:#e5dbea;color:#342b40}
+.app-shell.light-theme .comment-item{border-color:#eee7f2}
+.app-shell.light-theme .modal-head p{color:#786d83}
+.app-shell.light-theme .modal-close,.app-shell.light-theme .plain-icon{color:#766a81}
+.app-shell.light-theme .week-days>div{background:#f6f1f9;border-color:#e7dced;color:#786d83}
+.app-shell.light-theme .streak-note{background:#f4edf9;border-color:#e5d7ef;color:#674985}
+.app-shell.light-theme .block-confirm-actions .profile-more-action{background:#f5f0f8;color:#59496a;border-color:#e5dbea}
+.app-shell.light-theme .profile-action-popover{background:#fff;border-color:#e6dcec}
+.app-shell.light-theme .profile-action-item{color:#51445f}
+.app-shell.light-theme .profile-action-item small{color:#83778d}
+.app-shell.light-theme input,.app-shell.light-theme textarea{color:#342b40}
+.app-shell.light-theme input::placeholder,.app-shell.light-theme textarea::placeholder{color:#9a90a3}
+.app-shell.light-theme button:focus-visible,.app-shell.light-theme input:focus-visible,.app-shell.light-theme textarea:focus-visible{outline-color:#9b70bf}
+@media(max-width:390px){
+ .app-shell.light-theme .home-photo-identity{padding-left:12px;padding-right:12px}
+ .app-shell.light-theme .home-photo-identity .profile-bio{font-size:10px;line-height:1.45}
+ .app-shell.light-theme .home-photo-actions{gap:10px}
+ .app-shell.light-theme .home-photo-actions .connect-action{min-width:0}
+}
