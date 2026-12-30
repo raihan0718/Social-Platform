@@ -866,3 +866,213 @@
  .profile-editor-page,.profile-editor-page .editor-photo-card,.profile-editor-page .editor-banner-section,.profile-editor-page .editor-gallery,.profile-editor-page .editor-section,.modal-backdrop,.profile-sheet-backdrop,.modal-backdrop>section,.profile-sheet-backdrop>section,.combined-filter-popover,.home-action-popover,.profile-action-popover,.editor-select-menu,.nav-screen-enter{animation:none!important}
  .app-shell button{transition:none!important}
 }
+
+
+/* Mutual Space visual consistency pass — shared surfaces */
+.app-shell{
+ --ms-accent:#b78be8;--ms-accent-strong:#9563ca;--ms-radius:18px;
+ --ms-border:rgba(205,180,230,.13);--ms-shadow:0 12px 34px rgba(0,0,0,.18);
+}
+.app-shell .main-content{padding-top:24px}
+.app-shell .section-heading{margin-bottom:20px}
+.app-shell .section-heading h1{letter-spacing:-.8px}
+.app-shell .section-heading p{line-height:1.55}
+.app-shell .post-card,.app-shell .activity-overview,.app-shell .progress-card,
+.app-shell .editor-section,.app-shell .editor-photo-card,.app-shell .editor-banner-section,
+.app-shell .editor-gallery,.app-shell .settings-modal,.app-shell .shop-panel,
+.app-shell .streak-modal,.app-shell .comment-sheet,.app-shell .report-modal,
+.app-shell .block-confirm-modal,.app-shell .profile-bottom-sheet{
+ border-radius:var(--ms-radius);box-shadow:var(--ms-shadow)
+}
+.app-shell .post-card{padding:16px;gap:12px}
+.app-shell .post-head{gap:10px}
+.app-shell .post-author{min-width:0}
+.app-shell .post-card>p{line-height:1.65;overflow-wrap:anywhere}
+.app-shell .post-actions{padding-top:12px;gap:8px}
+.app-shell .post-actions button{min-width:34px;min-height:34px;border-radius:11px}
+.app-shell .feed-tabs{gap:7px;padding:4px;border-radius:14px}
+.app-shell .feed-tabs button{border-radius:11px;padding:9px 12px}
+.app-shell .composer-teaser,.app-shell .feed-search,.app-shell .message-search{
+ border-radius:14px;min-height:44px
+}
+.app-shell .chat-row,.app-shell .activity-row{padding:13px 10px;border-radius:14px;transition:background .16s ease}
+.app-shell .chat-row:active,.app-shell .activity-row:active{background:rgba(170,130,205,.09)}
+.app-shell .chat-main p,.app-shell .activity-copy p{line-height:1.45}
+.app-shell .chat-header{padding-bottom:14px}
+.app-shell .chat-messages{gap:10px}
+.app-shell .sent,.app-shell .received{max-width:82%;padding:11px 14px;line-height:1.5;border-radius:17px}
+.app-shell .sent{border-bottom-right-radius:6px}
+.app-shell .received{border-bottom-left-radius:6px}
+.app-shell .chat-input{border-radius:16px}
+.app-shell .bottom-nav{min-height:76px;padding:9px 7px calc(9px + env(safe-area-inset-bottom));}
+.app-shell .bottom-nav button{min-width:0;gap:5px;border-radius:13px;padding:6px 4px}
+.app-shell .bottom-nav button span{font-size:10px;font-weight:600}
+.app-shell .floating-streak{z-index:7}
+.app-shell .topbar{min-height:72px}
+.app-shell .brand-lockup strong{font-size:15px}
+.app-shell .top-actions button{border-radius:13px}
+.app-shell button:focus-visible,.app-shell input:focus-visible,.app-shell textarea:focus-visible,.app-shell select:focus-visible{outline:2px solid var(--ms-accent);outline-offset:2px}
+.app-shell input,.app-shell textarea,.app-shell select{min-height:42px}
+.app-shell .editor-field input,.app-shell .editor-field textarea{border-radius:13px;line-height:1.45}
+.app-shell .editor-section{gap:16px}
+.app-shell .editor-section-heading{margin-bottom:4px}
+.app-shell .editor-field{gap:8px}
+.app-shell .editor-chip{border-radius:999px}
+.app-shell .connect-action,.app-shell .editor-save,.app-shell .editor-save-bottom{border-radius:999px;min-height:42px}
+.app-shell .modal-backdrop,.app-shell .shop-backdrop,.app-shell .profile-sheet-backdrop{backdrop-filter:blur(7px)}
+.app-shell .modal-head{align-items:center}
+.app-shell .plain-icon,.app-shell .icon-button,.app-shell .modal-close{border-radius:12px}
+.app-shell .toast{border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.app-shell .empty-state-card{border-radius:20px;padding:24px 18px}
+.app-shell .profile-detail-row{padding:12px 0}
+.app-shell .my-profile-details{gap:10px}
+.app-shell .my-profile-detail-group{border-radius:16px;padding:14px}
+.app-shell .profile-stats{gap:9px}
+.app-shell .profile-stats>div{border-radius:14px;padding:12px 8px}
+.app-shell .category-chip{border-radius:999px}
+.app-shell .home-filter-button{border-radius:14px}
+.app-shell .home-counter{font-variant-numeric:tabular-nums}
+.app-shell .profile-action-item,.app-shell .full-profile-action-row{border-radius:12px}
+
+/* Dark theme: soften contrast and unify the violet surfaces */
+.app-shell:not(.light-theme) .post-card,
+.app-shell:not(.light-theme) .editor-section,
+.app-shell:not(.light-theme) .editor-photo-card,
+.app-shell:not(.light-theme) .editor-banner-section,
+.app-shell:not(.light-theme) .editor-gallery,
+.app-shell:not(.light-theme) .activity-overview,
+.app-shell:not(.light-theme) .progress-card{
+ border-color:rgba(206,180,232,.12)
+}
+.app-shell:not(.light-theme) .section-heading p,
+.app-shell:not(.light-theme) .editor-section-heading p,
+.app-shell:not(.light-theme) .editor-field small{color:#a69bb2}
+.app-shell:not(.light-theme) .editor-field input,
+.app-shell:not(.light-theme) .editor-field textarea,
+.app-shell:not(.light-theme) .editor-select-trigger{
+ border-color:rgba(211,190,232,.16);background:#100d16
+}
+
+/* Light theme: explicit readable surfaces and text for every major page */
+.app-shell.light-theme{
+ background:#f6f3f9;color:#30283a;
+ background-image:radial-gradient(ellipse at 50% -18%,rgba(194,161,222,.18),transparent 48%)
+}
+.app-shell.light-theme .topbar{background:rgba(251,249,253,.94);box-shadow:0 4px 18px rgba(63,42,79,.045)}
+.app-shell.light-theme .main-content{color:#30283a}
+.app-shell.light-theme .section-heading h1,
+.app-shell.light-theme .section-heading h2,
+.app-shell.light-theme .my-profile h1,
+.app-shell.light-theme .full-profile-identity h1,
+.app-shell.light-theme .chat-header strong,
+.app-shell.light-theme .modal-head h2,
+.app-shell.light-theme .shop-panel-head h2{color:#30283a}
+.app-shell.light-theme .section-heading p,
+.app-shell.light-theme .eyebrow,
+.app-shell.light-theme .muted{color:#82768e}
+.app-shell.light-theme .post-card,
+.app-shell.light-theme .activity-overview,
+.app-shell.light-theme .progress-card,
+.app-shell.light-theme .editor-section,
+.app-shell.light-theme .editor-photo-card,
+.app-shell.light-theme .editor-banner-section,
+.app-shell.light-theme .editor-gallery,
+.app-shell.light-theme .settings-modal,
+.app-shell.light-theme .shop-panel,
+.app-shell.light-theme .streak-modal,
+.app-shell.light-theme .comment-sheet,
+.app-shell.light-theme .report-modal,
+.app-shell.light-theme .block-confirm-modal,
+.app-shell.light-theme .profile-bottom-sheet,
+.app-shell.light-theme .full-profile-section,
+.app-shell.light-theme .my-profile-detail-group{
+ background:#fff;color:#342b40;border-color:#e8e0ed;
+ box-shadow:0 9px 28px rgba(61,39,78,.065)
+}
+.app-shell.light-theme .post-author strong,
+.app-shell.light-theme .post-card strong,
+.app-shell.light-theme .activity-row strong,
+.app-shell.light-theme .chat-row strong,
+.app-shell.light-theme .editor-section-heading h2,
+.app-shell.light-theme .editor-field,
+.app-shell.light-theme .modal-head h2{color:#382e43}
+.app-shell.light-theme .post-card>p,
+.app-shell.light-theme .activity-copy p,
+.app-shell.light-theme .chat-main p,
+.app-shell.light-theme .my-bio,
+.app-shell.light-theme .full-profile-bio,
+.app-shell.light-theme .editor-section-heading p,
+.app-shell.light-theme .editor-note{color:#756b7e}
+.app-shell.light-theme .post-actions,
+.app-shell.light-theme .profile-foot,
+.app-shell.light-theme .chat-row,
+.app-shell.light-theme .activity-row{border-color:#eee8f2}
+.app-shell.light-theme .post-actions button,
+.app-shell.light-theme .plain-icon,
+.app-shell.light-theme .icon-button{color:#796b88}
+.app-shell.light-theme .feed-tabs{background:#eee8f3}
+.app-shell.light-theme .feed-tabs button{color:#796f83}
+.app-shell.light-theme .feed-tabs button.active{background:#fff;color:#704696;box-shadow:0 2px 8px rgba(60,38,80,.09)}
+.app-shell.light-theme .composer-teaser,
+.app-shell.light-theme .feed-search,
+.app-shell.light-theme .message-search,
+.app-shell.light-theme .chat-input{
+ background:#fff;border-color:#e5dce9;color:#44394f;box-shadow:0 3px 12px rgba(61,39,78,.035)
+}
+.app-shell.light-theme .editor-field input,
+.app-shell.light-theme .editor-field textarea,
+.app-shell.light-theme .editor-field select,
+.app-shell.light-theme .chat-input input,
+.app-shell.light-theme .comment-compose input{
+ background:#faf8fc;color:#342b40;border:1px solid #e5dce9
+}
+.app-shell.light-theme input::placeholder,
+.app-shell.light-theme textarea::placeholder{color:#a49aaa;opacity:1}
+.app-shell.light-theme .editor-field input:focus,
+.app-shell.light-theme .editor-field textarea:focus,
+.app-shell.light-theme .chat-input:focus-within{background:#fff;border-color:#b995d2}
+.app-shell.light-theme .editor-chip,
+.app-shell.light-theme .category-chip{background:#f5f0f8;color:#655473;border-color:#e7deed}
+.app-shell.light-theme .editor-chip.selected,
+.app-shell.light-theme .category-chip.active{background:#eee2f7;color:#704696;border-color:#d4bce6}
+.app-shell.light-theme .connect-action,
+.app-shell.light-theme .editor-save,
+.app-shell.light-theme .editor-save-bottom{background:linear-gradient(135deg,#b58bda,#9567c2);color:#fff}
+.app-shell.light-theme .bottom-nav{box-shadow:0 -5px 22px rgba(57,39,72,.055)}
+.app-shell.light-theme .bottom-nav button.active{background:rgba(174,133,207,.11)}
+.app-shell.light-theme .modal-backdrop,
+.app-shell.light-theme .shop-backdrop,
+.app-shell.light-theme .profile-sheet-backdrop{background:rgba(39,29,47,.34)}
+.app-shell.light-theme .modal-head p,
+.app-shell.light-theme .shop-panel-head p,
+.app-shell.light-theme .streak-modal p{color:#786e82}
+.app-shell.light-theme .toast{background:#34283f;color:#fff}
+.app-shell.light-theme .profile-detail-row{border-color:#eee8f2}
+.app-shell.light-theme .profile-stats>div{background:#f8f5fa;border:1px solid #eee7f2}
+.app-shell.light-theme .full-profile-header{background:rgba(251,249,253,.94);color:#382e43;border-color:#e8e0ed}
+.app-shell.light-theme .full-profile-content{color:#342b40}
+.app-shell.light-theme .sent{background:#8d61b7;color:#fff}
+.app-shell.light-theme .received{background:#f0ebf4;color:#41364b}
+.app-shell.light-theme .day-divider{color:#93889c}
+.app-shell.light-theme .report-reasons button{background:#faf8fc;border-color:#e7deed;color:#4a3d55}
+.app-shell.light-theme .report-reasons button.selected{background:#eee2f7;border-color:#cdb0e0;color:#68418a}
+.app-shell.light-theme .danger{color:#b44c5a}
+.app-shell.light-theme .shop-wallet{background:#f4eef8;border-color:#e5d8ed;color:#63447b}
+.app-shell.light-theme .shop-coming-soon{background:#faf8fc;border-color:#eee7f2;color:#796d83}
+.app-shell.light-theme .editor-banner-preview{background:linear-gradient(130deg,#eee5f5,#faf8fc);color:#78648b;border-color:#e4d8ed}
+.app-shell.light-theme .editor-banner-preview.has-image{background-size:cover;background-position:center}
+.app-shell.light-theme .editor-select-menu{background:#fff;border-color:#e5dce9;box-shadow:0 16px 38px rgba(48,34,60,.15)}
+.app-shell.light-theme .editor-select-menu button{color:#44394f}
+.app-shell.light-theme .editor-select-menu button.selected{background:#f0e6f7;color:#704696}
+.app-shell.light-theme .floating-streak{border-color:#decde9}
+
+/* Fine spacing on compact portrait screens */
+@media(max-width:390px){
+ .app-shell .main-content{padding-left:16px;padding-right:16px}
+ .app-shell .bottom-nav button span{font-size:9px}
+ .app-shell .post-card{padding:14px}
+ .app-shell .profile-editor-page{padding-left:14px;padding-right:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-shell *,.app-shell *::before,.app-shell *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
