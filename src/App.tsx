@@ -110,15 +110,20 @@ function App() {
   useEffect(() => { localStorage.setItem("ms-theme", theme); }, [theme]);
   useEffect(() => {
     let active = true;
+    const client = supabase;
     const loadProfile = async () => {
-      if (!supabase) return;
+      if (!client) {
+        if (active) setProfileLoading(false);
+        return;
+      }
       setProfileLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setProfileLoading(false); return; }
-      const { data, error } = await supabase.from("profiles").select("id,username,telegram_username,display_name,bio,avatar_url,banner_url,gender,interests,hobbies,language_codes,availability").eq("id", user.id).maybeSingle();
-      if (!active) return;
-      if (error) notify("Could not load your profile: " + error.message);
-      if (data) {
+      try {
+        const { data: { user }, error: authError } = await client.auth.getUser();
+        if (authError) throw authError;
+        if (!user) return;
+        const { data, error } = await client.from("profiles").select("id,username,telegram_username,display_name,bio,avatar_url,banner_url,gender,interests,hobbies,language_codes,availability").eq("id", user.id).maybeSingle();
+        if (error) throw error;
+        if (!active || !data) return;
         setProfileName(data.display_name || "Your space");
         setProfileNickname(data.display_name || "Your space");
         setProfileHandle(data.telegram_username ? "@"+data.telegram_username : "@"+data.username);
@@ -129,12 +134,15 @@ function App() {
         setProfileLanguages((data.language_codes || []).join(", "));
         setProfileAvailability(data.availability === "semi_active" ? "Semi-active" : data.availability === "hiatus" ? "On hiatus" : "Active");
         const media = [data.avatar_url, data.banner_url].filter(Boolean) as string[];
-        const signed = await Promise.all(media.map(path => supabase.storage.from("profile-media").createSignedUrl(path, 60*60*24*6)));
+        const signed = await Promise.all(media.map(path => client.storage.from("profile-media").createSignedUrl(path, 60*60*24*6)));
         if (!active) return;
         if (data.avatar_url && signed[media.indexOf(data.avatar_url)]?.data?.signedUrl) setProfilePhoto(signed[media.indexOf(data.avatar_url)].data!.signedUrl);
         if (data.banner_url && signed[media.indexOf(data.banner_url)]?.data?.signedUrl) setProfileBanner(signed[media.indexOf(data.banner_url)].data!.signedUrl);
+      } catch (error) {
+        if (active) notify("Could not load your profile: " + (error instanceof Error ? error.message : String(error)));
+      } finally {
+        if (active) setProfileLoading(false);
       }
-      setProfileLoading(false);
     };
     void loadProfile();
     return () => { active = false; };
