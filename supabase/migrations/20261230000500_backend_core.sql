@@ -11,6 +11,7 @@ where slug = 'rp-family';
 update public.categories
 set name = 'Creative', description = 'Collaborate on stories, prompts and creative projects.'
 where slug = 'rp-collaborator';
+update public.categories set is_active = false where slug = 'rp-collaborator';
 insert into public.categories (slug, name, description, sort_order, is_active)
 values
   ('soulmate', 'Soulmate', 'A meaningful, age-appropriate community connection; not a dating or romantic matching feature.', 40, true)
@@ -231,10 +232,9 @@ with check (
   and public.is_conversation_member(conversation_id, (select auth.uid()))
   and not exists (
     select 1 from public.conversation_members cm
-    join public.blocks b on
-      (b.blocker_id = cm.user_id and b.blocked_id = (select auth.uid()))
-      or (b.blocked_id = cm.user_id and b.blocker_id = (select auth.uid()))
-    where cm.conversation_id = messages.conversation_id and cm.user_id <> (select auth.uid())
+    where cm.conversation_id = messages.conversation_id
+      and cm.user_id <> (select auth.uid())
+      and public.is_blocked_between((select auth.uid()), cm.user_id)
   )
 );
 drop policy if exists messages_update_own on public.messages;
