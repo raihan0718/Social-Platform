@@ -327,6 +327,10 @@ function App() {
         setBackendChats(current => current.map(chat => chat.id === incoming.conversation_id
           ? { ...chat, last: incoming.deleted_at ? "Message deleted" : incoming.body || "Media message", time: "now", unread: incoming.sender_id !== currentUserId && chatOpen !== incoming.conversation_id ? true : chat.unread, unreadCount: incoming.sender_id !== currentUserId && chatOpen !== incoming.conversation_id ? chat.unreadCount + 1 : chat.unreadCount }
           : chat));
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversation_members" }, payload => {
+        const member = payload.new as { conversation_id: string; user_id: string; last_read_at: string | null };
+        if (member.user_id !== currentUserId) setBackendChats(current => current.map(chat => chat.id === member.conversation_id ? { ...chat, otherReadAt: member.last_read_at } : chat));
       }).subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [tab, currentUserId, chatOpen]);
@@ -697,7 +701,7 @@ function App() {
             onContextMenu={e => { e.preventDefault(); setSelectedChatMessage(item.id); }}
             onTouchStart={() => { const id = item.id; window.setTimeout(() => setSelectedChatMessage(id), 520); }}
             onTouchEnd={() => {}}
-            onClick={() => { if (selectedChatMessage === item.id) setSelectedChatMessage(null); }}>
+            >
             {item.deleted_at ? "Message deleted" : item.body}
             <span>{new Date(item.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}{item.edited_at && !item.deleted_at ? " · edited" : ""}{own && !item.deleted_at && (read ? <CheckCheck className="message-read-ticks" size={14}/> : <Check size={14} className="message-sent-tick"/>)}</span>
           </div>;
