@@ -66,7 +66,7 @@
 .profile-card:active{cursor:grabbing}
 
 /* Full-bleed Home discovery layout */
-.home-shell{width:100%;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:#0b1928}
+.app-shell.home-shell{width:100%;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:#0b1928}
 .home-shell .home-main{padding:max(12px,env(safe-area-inset-top)) 14px 10px}
 .home-shell .bottom-nav{position:relative;left:auto;bottom:auto;transform:none;width:100%;flex:none;height:72px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
 .home-discovery{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
