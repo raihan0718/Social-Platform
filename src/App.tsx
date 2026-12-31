@@ -99,6 +99,9 @@ function App() {
   const [coinBalance, setCoinBalance] = useState(0);
   const [shopItems, setShopItems] = useState<Array<{id:string;slug:string;name:string;description:string;price:number;item_type:string}>>([]);
   const [shopBuying, setShopBuying] = useState<string | null>(null);
+  const [nameCardCount, setNameCardCount] = useState(0);
+  const [nameChangeDraft, setNameChangeDraft] = useState("");
+  const [nameChangeBusy, setNameChangeBusy] = useState(false);
   const [profileGallery, setProfileGallery] = useState<string[]>([]);
   const [tagDraft, setTagDraft] = useState("");
   const [hobbyDraft, setHobbyDraft] = useState("");
@@ -163,15 +166,18 @@ function App() {
         const { data: { user }, error: authError } = await client.auth.getUser();
         if (authError) throw authError;
         if (!user) return;
-        const [{ data: wallet, error: walletError }, { data: items, error: itemsError }] = await Promise.all([
+        const [{ data: wallet, error: walletError }, { data: items, error: itemsError }, { data: inventory, error: inventoryError }] = await Promise.all([
           client.from("coin_wallets").select("balance").eq("user_id", user.id).maybeSingle(),
           client.from("shop_items").select("id,slug,name,description,price,item_type").eq("is_active", true).order("created_at", { ascending: true }),
+          client.from("user_inventory").select("quantity,shop_items!inner(slug)").eq("user_id", user.id).eq("shop_items.slug", "name-change-card"),
         ]);
         if (walletError) throw walletError;
         if (itemsError) throw itemsError;
+        if (inventoryError) throw inventoryError;
         if (!active) return;
         setCoinBalance(Number(wallet?.balance ?? 0));
         setShopItems((items ?? []).map(item => ({ ...item, price: Number(item.price) })));
+        setNameCardCount((inventory ?? []).reduce((sum, row) => sum + Number(row.quantity ?? 0), 0));
       } catch (error) {
         if (active) notify("Could not load Coins: " + (error instanceof Error ? error.message : String(error)));
       }
@@ -189,11 +195,33 @@ function App() {
       if (error) throw error;
       if (!data?.ok) throw new Error("Purchase could not be completed.");
       setCoinBalance(Number(data.balance ?? 0));
+      if (slug === "name-change-card") setNameCardCount(value => value + 1);
       notify("Item added to your inventory.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Purchase failed.");
     } finally {
       setShopBuying(null);
+    }
+  };
+
+  const applyNameChange = async () => {
+    const nextName = nameChangeDraft.trim();
+    if (!supabase || nameChangeBusy) return;
+    if (nextName.length < 2 || nextName.length > 40) { notify("Nickname must be 2–40 characters."); return; }
+    setNameChangeBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("use_name_change_card", { p_new_display_name: nextName });
+      if (error) throw error;
+      if (!data?.ok) throw new Error("Name change could not be completed.");
+      setProfileName(nextName);
+      setProfileNickname(nextName);
+      setNameCardCount(value => Math.max(0, value - 1));
+      setNameChangeDraft("");
+      notify("Nickname changed successfully.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Unable to change nickname.");
+    } finally {
+      setNameChangeBusy(false);
     }
   };
 
@@ -280,7 +308,7 @@ function App() {
         </section>
         {profileGallery.length>0&&<div className="editor-gallery"><div className="editor-gallery-heading"><strong>Photo gallery</strong><small>Tap a photo to set it as your main picture.</small></div><div className="editor-gallery-grid">{profileGallery.map((src,i)=><div className={profilePhoto===src?"main":""} key={src}><button type="button" className="gallery-photo-select" onClick={()=>setProfilePhoto(src)}><img src={src} alt={"Gallery photo "+(i+1)}/>{profilePhoto===src&&<span>Main</span>}</button><button type="button" className="gallery-photo-remove" aria-label="Remove photo" onClick={()=>{setProfileGallery(p=>p.filter(x=>x!==src));if(profilePhoto===src)setProfilePhoto(profileGallery.find(x=>x!==src)||"");}}><X size={13}/></button></div>)}</div></div>}
         <section className="editor-section"><div className="editor-section-heading"><span>01</span><div><h2>Basic information</h2><p>How people will recognize you.</p></div></div>
-          <label className="editor-field">Nickname<input value={profileNickname} readOnly aria-readonly="true" maxLength={32}/><small>Your nickname is synced from your saved Mutual Space profile. Changing it will require a Name Change Card from the Shop.</small></label>
+          <label className="editor-field">Nickname<input value={profileNickname} readOnly aria-readonly="true" maxLength={32}/><small>Your nickname is synced from your saved Mutual Space profile. Changing it requires a Name Change Card.</small></label><div className="name-card-editor"><div><strong>Name Change Card</strong><small>{nameCardCount} available in your inventory</small></div><div className="name-card-change"><input value={nameChangeDraft} onChange={e=>setNameChangeDraft(e.target.value)} maxLength={40} placeholder="Enter new nickname"/><button type="button" disabled={nameCardCount<1 || nameChangeBusy || nameChangeDraft.trim().length<2} onClick={()=>void applyNameChange()}>{nameChangeBusy?"Applying…":"Use card"}</button></div></div>
           
           <div className={`editor-field ${activeProfileSelect === "gender" ? "is-select-open" : ""}`}><span>Gender</span><div className="editor-select-wrap"><button type="button" className={`editor-select-trigger ${activeProfileSelect === "gender" ? "is-open" : ""}`} aria-expanded={activeProfileSelect === "gender"} onClick={()=>{setProfileSelectClosing(false);setActiveProfileSelect(v=>v === "gender" ? null : "gender");}}><span>{profileGender}</span><ChevronDown size={17}/></button>{activeProfileSelect === "gender" && <><button type="button" className="editor-select-dismiss" aria-label="Close gender options" onClick={closeProfileSelect}/><div className={`editor-select-menu ${profileSelectClosing ? "closing" : ""}`}>{genders.map(g=><button type="button" key={g} className={`editor-select-option ${profileGender === g ? "selected" : ""}`} onClick={()=>{setProfileGender(g);closeProfileSelect();}}><span>{g}</span>{profileGender === g && <Check size={16}/>}</button>)}</div></>}</div><small>Choose what you’re comfortable displaying.</small></div>
           <label className="editor-field">Bio<textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} maxLength={180} placeholder="Tell the community a little about yourself."/></label>
