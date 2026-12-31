@@ -67,7 +67,7 @@
 
 /* Full-bleed Home discovery layout */
 .app-shell.home-shell{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:#0b1928}
-.home-shell .home-main{flex:1;min-height:0;width:100%;padding:0;margin:0;overflow:hidden;}
+.home-shell .home-main{flex:1;min-height:0;width:100% !important;padding:0 !important;margin:0 !important;overflow:hidden;}
 .home-shell .bottom-nav{position:relative;left:auto;bottom:auto;transform:none;width:100%;flex:0 0 72px;height:72px;min-height:0;box-sizing:border-box;padding:7px 8px max(7px,env(safe-area-inset-bottom))}
 .home-discovery{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .home-brand-row{flex:none;height:38px;display:flex;align-items:center;gap:9px;min-width:0;overflow:hidden;padding:0 2px;margin-bottom:1px}.home-brand-row img{width:34px;height:34px;flex:none;object-fit:contain}.home-brand-row div{display:flex;flex-direction:column;gap:1px;min-width:0}.home-brand-row strong{font:800 13px Manrope;color:#f2eafa;letter-spacing:-.25px;white-space:nowrap}.home-brand-row span{font-size:9px;color:#91a2b7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -252,9 +252,9 @@
 
 /* Fix Home card disappearing: make the discovery section fill the available main area */
 .home-shell{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
-.home-shell .home-main{display:flex;flex:1 1 0%;min-height:0;height:0;padding:0;overflow:hidden;}
+.home-shell .home-main{display:flex;flex:1 1 0%;min-height:0;height:0;width:100% !important;padding:0 !important;margin:0 !important;overflow:hidden;}
 .home-shell .home-main>.nav-screen-enter{display:flex;flex:1 1 0%;min-height:0;width:100%;height:100%;overflow:hidden;}
-.home-shell .home-discovery{position:relative;display:flex;flex:1 1 0%;width:100%;max-width:100%;height:100%;min-height:0;margin-left:0;gap:0;overflow:hidden;}
+.home-shell .home-discovery{position:relative;display:flex;flex:1 1 0%;width:100% !important;max-width:100%;height:100%;min-height:0;margin:0 !important;padding:0 !important;gap:0;overflow:hidden;}
 .home-shell .home-discovery .home-photo-card{position:absolute;inset:0;left:0;right:0;min-height:0;height:100%;width:100%;border-radius:0;}
 .home-shell .home-discovery .home-brand-row{position:relative;z-index:5;flex:none;}
 .home-shell .home-discovery .home-filter-row{position:absolute;z-index:6;top:66px;left:14px;right:14px;}
