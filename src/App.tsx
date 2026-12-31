@@ -233,7 +233,7 @@ function App() {
             initials: name.trim().slice(0, 1).toUpperCase() || "M", color: "lavender",
             mutuals: (profile.interests ?? []).length,
             gender: (genders.includes(profile.gender as Gender) ? profile.gender : "Prefer not to say") as Gender,
-            categories: categoryMap.get(profile.id) ?? [], avatar: profile.avatar_url ? signedMap.get(profile.avatar_url) ?? null : null };
+            categories: (categoryMap.get(profile.id)?.length ? categoryMap.get(profile.id)! : ["Friends"]), avatar: profile.avatar_url ? signedMap.get(profile.avatar_url) ?? null : null };
         });
         if (active) setDiscoveryPeople(mapped);
       } catch (error) {
