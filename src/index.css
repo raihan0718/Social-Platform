@@ -354,7 +354,7 @@
 .profile-action-popover .profile-action-icon{width:32px;height:32px;border-radius:10px}
 .profile-action-popover .profile-action-item strong{font-size:10px}
 .profile-action-popover .profile-action-item small{font-size:8px}
-.home-action-popover{top:174px;right:16px}
+.home-action-popover{top:118px;right:16px}
 .full-profile-action-popover{position:fixed;top:64px;right:max(14px,calc((100vw - 520px)/2 + 14px))}
 @keyframes actionPopoverIn{from{opacity:0;transform:translateY(-5px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.profile-action-popover{animation:none}}
