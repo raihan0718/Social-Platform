@@ -30,6 +30,7 @@ const feed = [
 ];
 type ChatSummary = { id: string; name: string; last: string; time: string; streak: number; initials: string; color: string; unread: boolean; otherUserId: string };
 type ChatMessage = { id: string; conversation_id: string; sender_id: string; body: string; created_at: string; deleted_at: string | null };
+type DiscoveryProfile = { id: string; name: string; handle: string; age: string; bio: string; tags: string[]; initials: string; color: string; mutuals: number; gender: Gender; categories: string[]; avatar: string | null };
 const iconAssets = {
   match: matchIcon,
   login: loginStreakIcon,
@@ -60,7 +61,10 @@ function App() {
   const [chatLoading, setChatLoading] = useState(false);
   const [chatSending, setChatSending] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [previewPerson, setPreviewPerson] = useState<(typeof people)[number] | null>(null);
+  const [previewPerson, setPreviewPerson] = useState<DiscoveryProfile | null>(null);
+  const [discoveryPeople, setDiscoveryPeople] = useState<DiscoveryProfile[]>([]);
+  const [discoveryLoading, setDiscoveryLoading] = useState(false);
+  const [discoveryError, setDiscoveryError] = useState("");
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const sheetPointerStart = useRef<number | null>(null);
   const [sheetDragOffset, setSheetDragOffset] = useState(0);
@@ -187,6 +191,57 @@ function App() {
     void loadEconomy();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadDiscovery = async () => {
+      if (!supabase) return;
+      setDiscoveryLoading(true);
+      setDiscoveryError("");
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        if (!user) { setDiscoveryPeople([]); return; }
+        const { data: profiles, error: profileError } = await supabase.from("profiles")
+          .select("id,display_name,telegram_username,bio,avatar_url,gender,interests")
+          .eq("is_discoverable", true).neq("id", user.id).order("updated_at", { ascending: false }).limit(100);
+        if (profileError) throw profileError;
+        const ids = (profiles ?? []).map(profile => profile.id);
+        if (!ids.length) { if (active) setDiscoveryPeople([]); return; }
+        const [{ data: categoryRows, error: categoryError }, { data: previousSwipes, error: swipeError }] = await Promise.all([
+          supabase.from("user_seeking_categories").select("user_id,categories(name)").in("user_id", ids),
+          supabase.from("swipes").select("target_id").eq("swiper_id", user.id).in("target_id", ids),
+        ]);
+        if (categoryError) throw categoryError;
+        if (swipeError) throw swipeError;
+        const categoryMap = new Map<string, string[]>();
+        for (const row of categoryRows ?? []) {
+          const relation = (row as any).categories;
+          const name = Array.isArray(relation) ? relation[0]?.name : relation?.name;
+          if (name) categoryMap.set(row.user_id, [...(categoryMap.get(row.user_id) ?? []), name]);
+        }
+        const swiped = new Set((previousSwipes ?? []).map(row => row.target_id));
+        const candidates = (profiles ?? []).filter(profile => !swiped.has(profile.id));
+        const paths = candidates.map(profile => profile.avatar_url).filter(Boolean) as string[];
+        const signedResults = paths.length ? await Promise.all(paths.map(path => supabase!.storage.from("profile-media").createSignedUrl(path, 86400))) : [];
+        const signedMap = new Map(paths.map((path, index) => [path, signedResults[index]?.data?.signedUrl ?? null]));
+        const mapped: DiscoveryProfile[] = candidates.map(profile => {
+          const name = profile.display_name || profile.telegram_username || "Member";
+          return { id: profile.id, name, handle: profile.telegram_username ? "@" + profile.telegram_username : "Mutual Space member",
+            age: "", bio: profile.bio || "A new member of Mutual Space.", tags: [...(profile.interests ?? [])],
+            initials: name.trim().slice(0, 1).toUpperCase() || "M", color: "lavender",
+            mutuals: (profile.interests ?? []).length,
+            gender: (genders.includes(profile.gender as Gender) ? profile.gender : "Prefer not to say") as Gender,
+            categories: categoryMap.get(profile.id) ?? [], avatar: profile.avatar_url ? signedMap.get(profile.avatar_url) ?? null : null };
+        });
+        if (active) setDiscoveryPeople(mapped);
+      } catch (error) {
+        if (active) { setDiscoveryError(error instanceof Error ? error.message : String(error)); setDiscoveryPeople([]); }
+      } finally { if (active) setDiscoveryLoading(false); }
+    };
+    void loadDiscovery();
+    return () => { active = false; };
+  }, [tab, selectedCategories, selectedGenders]);
 
   useEffect(() => {
     let active = true;
@@ -328,8 +383,21 @@ function App() {
   const [postComposer, setPostComposer] = useState(false);
   const [postText, setPostText] = useState("");
   const [toast, setToast] = useState("");
-  const visiblePeople = people.filter(p => (selectedCategories.length === 0 || selectedCategories.some(c => p.categories.includes(c))) && (selectedGenders.length === 0 || selectedGenders.includes(p.gender as Gender)));
-  const person = visiblePeople[personIndex % Math.max(visiblePeople.length, 1)] ?? people[0];
+  const visiblePeople = discoveryPeople.filter(p => (selectedCategories.length === 0 || selectedCategories.some(c => p.categories.includes(c))) && (selectedGenders.length === 0 || selectedGenders.includes(p.gender)));
+  const person = visiblePeople.length ? visiblePeople[personIndex % visiblePeople.length] : null;
+  const connectToProfile = async (targetId: string) => {
+    if (!supabase) { notify("Please open Mutual Space through Telegram."); return; }
+    try {
+      const { data, error } = await supabase.rpc("open_direct_conversation", { p_other_user_id: targetId });
+      if (error) throw error;
+      if (!data) throw new Error("Could not open this conversation.");
+      setTab("Messages");
+      setChatOpen(data as string);
+      setPreviewPerson(null);
+      setFullProfile(null);
+      notify("Conversation ready.");
+    } catch (error) { notify(error instanceof Error ? error.message : "Could not connect."); }
+  };
   const activeChat = backendChats.find((c) => c.id === chatOpen);
   const nav = [
     { name: "Home" as Tab, icon: Users }, { name: "Discover" as Tab, icon: Compass },
@@ -432,7 +500,7 @@ function App() {
           <button className={`home-filter-button ${categoryOpen ? "open" : ""}`} onClick={() => setCategoryOpen(v => !v)}>
             <SlidersHorizontal size={16}/><span>Filters</span><small>{selectedCategories.length + selectedGenders.length || "All"}</small><ChevronDown size={15}/>
           </button>
-          <span className="home-counter">{visiblePeople.length ? `${personIndex % visiblePeople.length + 1} / ${visiblePeople.length}` : "0 results"}</span>
+          <span className="home-counter">{discoveryLoading ? "Loading…" : visiblePeople.length ? `${personIndex % visiblePeople.length + 1} / ${visiblePeople.length}` : "0 results"}</span>
         </div>
         {categoryOpen && <>
           <button className="category-dismiss" aria-label="Close filters" onClick={() => setCategoryOpen(false)}/>
@@ -445,9 +513,9 @@ function App() {
             <div className="category-popover-foot"><span>{selectedCategories.length} categories · {selectedGenders.length ? selectedGenders.length + " genders" : "All genders"}</span><button onClick={() => {setCategoryOpen(false);setPersonIndex(0);}}>Apply</button></div>
           </div>
         </>}
-        {visiblePeople.length === 0 ? <div className="home-empty-state"><Sparkles size={25}/><strong>No profiles match these filters</strong><span>Try changing your categories or gender selection.</span></div> : <article key={person.name + "-" + personIndex} className="profile-card profile-card-enter home-photo-card" onPointerDown={e => setDragStart(e.clientX)} onPointerUp={e => { if (dragStart !== null) { const delta = e.clientX - dragStart; if (Math.abs(delta) > 65) { if (delta < 0) notify("Skipped profile"); else notify("Connection request sent"); nextPerson(); } setDragStart(null); setDragOffset(0); } }} onPointerCancel={() => { setDragStart(null); setDragOffset(0); }} style={{touchAction:"pan-y",transform: dragStart === null ? undefined : `translateX(${dragOffset}px) rotate(${dragOffset / 24}deg)`}} onPointerMove={e => { if (dragStart !== null) setDragOffset(e.clientX-dragStart); }}>
+        {visiblePeople.length === 0 ? <div className="home-empty-state"><Sparkles size={25}/><strong>{discoveryLoading ? "Finding your people…" : discoveryError ? "Could not load profiles" : "No profiles available yet"}</strong><span>{discoveryError || "Profiles appear here when members enable discovery and match your filters."}</span></div> : person && <article key={person.id + "-" + personIndex} className="profile-card profile-card-enter home-photo-card" onPointerDown={e => setDragStart(e.clientX)} onPointerUp={e => { if (dragStart !== null) { const delta = e.clientX - dragStart; if (Math.abs(delta) > 65) { if (delta < 0) notify("Skipped profile"); else notify("Connection request sent"); nextPerson(); } setDragStart(null); setDragOffset(0); } }} onPointerCancel={() => { setDragStart(null); setDragOffset(0); }} style={{touchAction:"pan-y",transform: dragStart === null ? undefined : `translateX(${dragOffset}px) rotate(${dragOffset / 24}deg)`}} onPointerMove={e => { if (dragStart !== null) setDragOffset(e.clientX-dragStart); }}>
           <div className={`profile-art ${person.color}`}><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="profile-monogram">{person.initials}</div><span className="profile-badge"><span className="online-dot"/> Active recently</span><button className="more-button" type="button" aria-label="More profile actions" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setProfileActionsOpen(v=>!v);}}><MoreHorizontal size={20}/></button>{profileActionsOpen && !fullProfile && <div className="profile-action-popover home-action-popover" onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}><button className="profile-action-item report" onClick={()=>{setFullProfile(person.name);setProfileActionsOpen(false);setReportOpen(true);}}><span className="profile-action-icon"><Flag size={17}/></span><span><strong>Report profile</strong><small>Report a concern</small></span></button><button className="profile-action-item danger" onClick={()=>{setFullProfile(person.name);setProfileActionsOpen(false);setBlockConfirmOpen(true);}}><span className="profile-action-icon"><Ban size={17}/></span><span><strong>Block user</strong><small>Stop seeing this profile</small></span></button></div>}</div>
-          <div className="home-photo-overlay"><div className="home-photo-identity"><div className="profile-name-row"><div><h2>{person.name}</h2><span>{person.handle}</span></div><span className="age-pill">{person.gender}</span></div><p className="profile-bio">{person.bio}</p><div className="tag-row">{person.categories.slice(0,3).map(t => <span className="tag" key={t}>{t}</span>)}</div><div className="profile-foot"><span><Users size={14}/> {person.mutuals} shared interests</span><span><Globe2 size={14}/> Community</span></div><button className="home-view-profile" onClick={e=>{e.stopPropagation();setPreviewPerson(person);setPreviewExpanded(false);}}>View full profile <ChevronRight size={14}/></button></div><div className="home-photo-actions"><button className="round-action pass" onClick={e=>{e.stopPropagation();notify("Skipped profile");nextPerson();}} aria-label="Skip"><X size={23}/></button><button className="connect-action" onClick={e=>{e.stopPropagation();notify("Connection request sent");nextPerson();}}><Heart size={18} fill="currentColor"/> Connect</button><button className="round-action spark" onClick={e=>{e.stopPropagation();notify("Intro highlight used");}} aria-label="Highlight"><Sparkles size={20}/></button></div></div>
+          <div className="home-photo-overlay"><div className="home-photo-identity"><div className="profile-name-row"><div><h2>{person.name}</h2><span>{person.handle}</span></div><span className="age-pill">{person.gender}</span></div><p className="profile-bio">{person.bio}</p><div className="tag-row">{person.categories.slice(0,3).map(t => <span className="tag" key={t}>{t}</span>)}</div><div className="profile-foot"><span><Users size={14}/> {person.mutuals} shared interests</span><span><Globe2 size={14}/> Community</span></div><button className="home-view-profile" onClick={e=>{e.stopPropagation();setPreviewPerson(person);setPreviewExpanded(false);}}>View full profile <ChevronRight size={14}/></button></div><div className="home-photo-actions"><button className="round-action pass" onClick={e=>{e.stopPropagation();notify("Skipped profile");nextPerson();}} aria-label="Skip"><X size={23}/></button><button className="connect-action" onClick={e=>{e.stopPropagation();void connectToProfile(person.id);}}><Heart size={18} fill="currentColor"/> Connect</button><button className="round-action spark" onClick={e=>{e.stopPropagation();notify("Intro highlight used");}} aria-label="Highlight"><Sparkles size={20}/></button></div></div>
         </article>}
       </section>
     );
@@ -516,7 +584,7 @@ function App() {
       <nav className="bottom-nav">{nav.map(n=>{const Icon=n.icon;return <button key={n.name} className={tab===n.name?"active":""} onClick={()=>setTab(n.name)}>{n.name==="Profile"?<Avatar name="You" initials="Y" size="nav"/>:Icon&&<Icon size={20} strokeWidth={tab===n.name?2.4:1.8}/>}<span>{n.name}</span></button>})}</nav>
       {tab !== "Home" && <button className="floating-streak" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><span><b>7</b><small>day streak</small></span></button>}
       {shopOpen && <div className="shop-backdrop" onClick={()=>setShopOpen(false)}><section className="shop-panel" onClick={e=>e.stopPropagation()}><header className="shop-panel-head"><div><span className="eyebrow">MUTUAL SPACE</span><h2>Item Shop</h2><p>Use Coins to unlock profile items and more.</p></div><button className="plain-icon" onClick={()=>setShopOpen(false)} aria-label="Close shop"><X size={20}/></button></header><div className="shop-wallet"><Coins size={21}/><div><small>Your balance</small><strong>{coinBalance.toLocaleString()} Coins</strong></div></div>{shopItems.length ? <div className="shop-items-list">{shopItems.map(item=><article className="shop-item" key={item.id}><div className="shop-item-copy"><strong>{item.name}</strong><span>{item.description}</span><small>{item.price.toLocaleString()} Coins</small></div><button className="shop-buy-button" disabled={shopBuying!==null || coinBalance<item.price} onClick={()=>void purchaseShopItem(item.slug)}>{shopBuying===item.slug?"Buying…":coinBalance<item.price?"Not enough":"Buy"}</button></article>)}</div> : <div className="shop-coming-soon"><ShoppingBag size={25}/><strong>Something good is coming.</strong><span>New items will be released here. Stay tuned!</span></div>}</section></div>}
-      {previewPerson && <div className="profile-sheet-backdrop" onClick={()=>setPreviewPerson(null)}><section className={`profile-bottom-sheet ${previewExpanded ? "expanded" : ""} ${sheetDragging ? "dragging" : ""}`} style={{ transform: `translate3d(0, ${sheetDragOffset}px, 0)` }} onClick={e=>e.stopPropagation()}><div className="sheet-drag-zone" onPointerDown={e=>{e.preventDefault();sheetPointerStart.current=e.clientY;setSheetDragging(true);setSheetDragOffset(0);e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(sheetPointerStart.current!==null){const delta=e.clientY-sheetPointerStart.current;setSheetDragOffset(Math.max(-220,Math.min(220,delta)));}}} onPointerUp={e=>{if(sheetPointerStart.current!==null){const delta=e.clientY-sheetPointerStart.current;if(delta < -45)setPreviewExpanded(true);else if(delta > 55){if(previewExpanded)setPreviewExpanded(false);else if(delta > 105)setPreviewPerson(null);}sheetPointerStart.current=null;setSheetDragging(false);setSheetDragOffset(0);}}} onPointerCancel={()=>{sheetPointerStart.current=null;setSheetDragging(false);setSheetDragOffset(0);}}><i/><span>{previewExpanded ? "Drag down to collapse" : "Drag up to expand"}</span><button className="plain-icon" onClick={()=>setPreviewPerson(null)}><X size={18}/></button></div><div className="sheet-profile-heading"><Avatar name={previewPerson.name} initials={previewPerson.initials} color={previewPerson.color} size="xl"/><div><h2>{previewPerson.name}</h2><span>{previewPerson.handle}</span></div><span className="age-pill">{previewPerson.gender}</span></div><p className="sheet-profile-bio">{previewPerson.bio}</p><div className="sheet-profile-section"><b>Categories</b><div className="tag-row">{previewPerson.categories.map(c=><span className="tag" key={c}>{c}</span>)}</div></div><div className="sheet-profile-section"><b>Interests & tags</b><div className="tag-row">{previewPerson.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div></div><div className="sheet-profile-details"><div><Globe2 size={15}/><span>Language</span><b>{previewPerson.tags.includes("Bahasa") ? "Bahasa Indonesia" : "English & Bahasa"}</b></div><div><Sparkles size={15}/><span>Preferences</span><b>Collaborative storytelling</b></div><div><Clock3 size={15}/><span>Availability</span><b>Active recently</b></div></div><div className="sheet-profile-actions"><button className="connect-action" onClick={()=>{setPreviewPerson(null);notify("Connection request sent");}}>Connect</button><button className="sheet-full-profile" onClick={()=>{setPreviewPerson(null);setFullProfile(previewPerson.name);}}>View full profile <ChevronRight size={15}/></button></div></section></div>}
+      {previewPerson && <div className="profile-sheet-backdrop" onClick={()=>setPreviewPerson(null)}><section className={`profile-bottom-sheet ${previewExpanded ? "expanded" : ""} ${sheetDragging ? "dragging" : ""}`} style={{ transform: `translate3d(0, ${sheetDragOffset}px, 0)` }} onClick={e=>e.stopPropagation()}><div className="sheet-drag-zone" onPointerDown={e=>{e.preventDefault();sheetPointerStart.current=e.clientY;setSheetDragging(true);setSheetDragOffset(0);e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(sheetPointerStart.current!==null){const delta=e.clientY-sheetPointerStart.current;setSheetDragOffset(Math.max(-220,Math.min(220,delta)));}}} onPointerUp={e=>{if(sheetPointerStart.current!==null){const delta=e.clientY-sheetPointerStart.current;if(delta < -45)setPreviewExpanded(true);else if(delta > 55){if(previewExpanded)setPreviewExpanded(false);else if(delta > 105)setPreviewPerson(null);}sheetPointerStart.current=null;setSheetDragging(false);setSheetDragOffset(0);}}} onPointerCancel={()=>{sheetPointerStart.current=null;setSheetDragging(false);setSheetDragOffset(0);}}><i/><span>{previewExpanded ? "Drag down to collapse" : "Drag up to expand"}</span><button className="plain-icon" onClick={()=>setPreviewPerson(null)}><X size={18}/></button></div><div className="sheet-profile-heading"><Avatar name={previewPerson.name} initials={previewPerson.initials} color={previewPerson.color} size="xl"/><div><h2>{previewPerson.name}</h2><span>{previewPerson.handle}</span></div><span className="age-pill">{previewPerson.gender}</span></div><p className="sheet-profile-bio">{previewPerson.bio}</p><div className="sheet-profile-section"><b>Categories</b><div className="tag-row">{previewPerson.categories.map(c=><span className="tag" key={c}>{c}</span>)}</div></div><div className="sheet-profile-section"><b>Interests & tags</b><div className="tag-row">{previewPerson.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div></div><div className="sheet-profile-details"><div><Globe2 size={15}/><span>Language</span><b>{previewPerson.tags.includes("Bahasa") ? "Bahasa Indonesia" : "English & Bahasa"}</b></div><div><Sparkles size={15}/><span>Preferences</span><b>Collaborative storytelling</b></div><div><Clock3 size={15}/><span>Availability</span><b>Active recently</b></div></div><div className="sheet-profile-actions"><button className="connect-action" onClick={()=>void connectToProfile(previewPerson.id)}>Connect</button><button className="sheet-full-profile" onClick={()=>{setPreviewPerson(null);setFullProfile(previewPerson.name);}}>View full profile <ChevronRight size={15}/></button></div></section></div>}
       {streakOpen && <div className="modal-backdrop" onClick={()=>setStreakOpen(false)}><section className="streak-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setStreakOpen(false)}><X size={19}/></button><AssetIcon src={iconAssets.login} className="streak-large"/><span className="eyebrow">YOUR DAILY MOMENTUM</span><h2>7 day streak</h2><p>Showing up regularly helps your community feel a little closer.</p><div className="week-days">{["M","T","W","T","F","S","S"].map((d,i)=><div className={i<5?"done":i===5?"today":""} key={i}><span>{d}</span><i>{i<5?<Check size={13}/>:i===5?<Flame size={13}/>:null}</i></div>)}</div><div className="streak-note"><Sparkles size={16}/> Your next milestone is 14 days.</div><button className="connect-action full" onClick={()=>setStreakOpen(false)}>Nice, got it</button></section></div>}
       {settingsOpen && <div className="modal-backdrop" onClick={()=>setSettingsOpen(false)}><section className="settings-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT YOURS</span><h2>Settings & privacy</h2></div><button className="plain-icon" onClick={()=>setSettingsOpen(false)}><X/></button></div><div className="settings-section"><b>APPEARANCE</b><div className="settings-row theme-setting-row"><span><strong>Theme</strong><small>Choose how Mutual Space looks.</small></span><div className="theme-switch"><button type="button" className={theme==="light"?"selected":""} onClick={()=>setTheme("light")}><span>☀</span> Light</button><button type="button" className={theme==="dark"?"selected":""} onClick={()=>setTheme("dark")}><span>☾</span> Dark</button></div></div><div className="settings-row"><span><strong>Reduced motion</strong><small>Use simpler transitions across the app.</small></span><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/></div></div><div className="settings-section"><b>NOTIFICATIONS</b><div className="settings-row"><span><strong>Push notifications</strong><small>Preview notification preferences.</small></span><input type="checkbox" checked={pushNotifications} onChange={e=>setPushNotifications(e.target.checked)}/></div></div><div className="settings-section"><b>PRIVACY</b><div className="settings-row"><span><strong>Show activity status</strong><small>Let connections see when you're recently active.</small></span><input type="checkbox" checked={showActivityStatus} onChange={e=>setShowActivityStatus(e.target.checked)}/></div><p className="modal-footnote">These controls are UI previews only. Account-level privacy enforcement will be handled in the backend.</p></div><button className="connect-action full" onClick={()=>setSettingsOpen(false)}>Done</button></section></div>}
       {profileActionsOpen && fullProfile && <div className="profile-action-popover full-profile-action-popover" onClick={e=>e.stopPropagation()}><button className="profile-action-item report" onClick={()=>{setProfileActionsOpen(false);setReportOpen(true);}}><span className="profile-action-icon"><Flag size={17}/></span><span><strong>Report profile</strong><small>Tell us what’s wrong</small></span></button><button className="profile-action-item danger" onClick={()=>{setProfileActionsOpen(false);setBlockConfirmOpen(true);}}><span className="profile-action-icon"><Ban size={17}/></span><span><strong>Block user</strong><small>Stop contact and discovery</small></span></button></div>}
