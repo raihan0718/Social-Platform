@@ -699,8 +699,9 @@ function App() {
           const read = Boolean(own && activeChat.otherReadAt && new Date(activeChat.otherReadAt).getTime() >= new Date(item.created_at).getTime());
           return <div className={`bubble ${own ? "sent" : "received"} ${selectedChatMessage === item.id ? "selected" : ""}`} key={item.id}
             onContextMenu={e => { e.preventDefault(); setSelectedChatMessage(item.id); }}
-            onTouchStart={() => { const id = item.id; window.setTimeout(() => setSelectedChatMessage(id), 520); }}
-            onTouchEnd={() => {}}
+            onTouchStart={() => { const id = item.id; if (chatHoldTimer.current) window.clearTimeout(chatHoldTimer.current); chatHoldTimer.current = window.setTimeout(() => setSelectedChatMessage(id), 520); }}
+            onTouchEnd={() => { if (chatHoldTimer.current) window.clearTimeout(chatHoldTimer.current); chatHoldTimer.current = null; }}
+            onTouchMove={() => { if (chatHoldTimer.current) window.clearTimeout(chatHoldTimer.current); chatHoldTimer.current = null; }}
             >
             {item.deleted_at ? "Message deleted" : item.body}
             <span>{new Date(item.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}{item.edited_at && !item.deleted_at ? " · edited" : ""}{own && !item.deleted_at && (read ? <CheckCheck className="message-read-ticks" size={14}/> : <Check size={14} className="message-sent-tick"/>)}</span>
