@@ -1393,3 +1393,70 @@
     gap:8px;
   }
 }
+
+
+/* Full-bleed Home discovery: show the complete avatar photo, with a soft blurred fill behind it. */
+.home-shell .home-main{padding:0!important;}
+.home-shell .home-discovery{
+  width:100vw;
+  max-width:100vw;
+  margin-left:calc((100% - 100vw)/2);
+  gap:0;
+}
+.home-shell .home-discovery .home-photo-card{
+  left:0;
+  right:0;
+  width:100%;
+  border-radius:0;
+}
+.home-discovery .home-photo-card .profile-art{
+  background:#09070d;
+}
+.home-discovery .home-photo-card .profile-art-backdrop{
+  position:absolute;
+  inset:-24px;
+  width:calc(100% + 48px);
+  height:calc(100% + 48px);
+  object-fit:cover;
+  filter:blur(24px) brightness(.42);
+  transform:scale(1.04);
+  z-index:0;
+}
+.home-discovery .home-photo-card .profile-art-photo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center center;
+  z-index:1;
+}
+.home-discovery .home-photo-card .profile-art.has-profile-photo:after{
+  z-index:2;
+  background:linear-gradient(180deg,rgba(7,5,11,.12) 0%,transparent 48%,rgba(7,5,11,.18) 67%,rgba(7,5,11,.82) 100%);
+}
+.home-discovery .home-photo-card .profile-badge,
+.home-discovery .home-photo-card .more-button{z-index:4;}
+.home-discovery .home-photo-overlay{
+  left:0;
+  right:0;
+  bottom:0;
+  padding:16px 18px calc(12px + env(safe-area-inset-bottom));
+  gap:8px;
+  border:0;
+  border-radius:0;
+  background:linear-gradient(180deg,transparent 0%,rgba(8,6,12,.25) 12%,rgba(8,6,12,.78) 55%,rgba(8,6,12,.9) 100%);
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.home-photo-identity .profile-name-row h2{font-size:24px;}
+.home-photo-identity .profile-bio{margin:5px 0;font-size:12px;line-height:1.4;}
+.home-photo-identity .profile-foot{margin-top:5px;padding-top:7px;}
+.home-photo-actions{gap:14px;padding-top:0;}
+.home-photo-actions .round-action{width:46px;height:46px;}
+.home-photo-actions .connect-action{min-width:140px;padding:13px 22px;}
+@media(max-height:700px){
+  .home-discovery .home-photo-overlay{padding:10px 14px calc(8px + env(safe-area-inset-bottom));gap:6px;}
+  .home-photo-identity .profile-name-row h2{font-size:21px;}
+  .home-photo-identity .profile-bio{font-size:11px;margin:3px 0;}
+}
