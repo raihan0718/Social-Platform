@@ -96,7 +96,9 @@ function App() {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
-  const [coinBalance] = useState(250);
+  const [coinBalance, setCoinBalance] = useState(0);
+  const [shopItems, setShopItems] = useState<Array<{id:string;slug:string;name:string;description:string;price:number;item_type:string}>>([]);
+  const [shopBuying, setShopBuying] = useState<string | null>(null);
   const [profileGallery, setProfileGallery] = useState<string[]>([]);
   const [tagDraft, setTagDraft] = useState("");
   const [hobbyDraft, setHobbyDraft] = useState("");
@@ -151,6 +153,49 @@ function App() {
     void loadProfile();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const client = supabase;
+    const loadEconomy = async () => {
+      if (!client) return;
+      try {
+        const { data: { user }, error: authError } = await client.auth.getUser();
+        if (authError) throw authError;
+        if (!user) return;
+        const [{ data: wallet, error: walletError }, { data: items, error: itemsError }] = await Promise.all([
+          client.from("coin_wallets").select("balance").eq("user_id", user.id).maybeSingle(),
+          client.from("shop_items").select("id,slug,name,description,price,item_type").eq("is_active", true).order("created_at", { ascending: true }),
+        ]);
+        if (walletError) throw walletError;
+        if (itemsError) throw itemsError;
+        if (!active) return;
+        setCoinBalance(Number(wallet?.balance ?? 0));
+        setShopItems((items ?? []).map(item => ({ ...item, price: Number(item.price) })));
+      } catch (error) {
+        if (active) notify("Could not load Coins: " + (error instanceof Error ? error.message : String(error)));
+      }
+    };
+    void loadEconomy();
+    return () => { active = false; };
+  }, []);
+
+  const purchaseShopItem = async (slug: string) => {
+    const client = supabase;
+    if (!client || shopBuying) return;
+    setShopBuying(slug);
+    try {
+      const { data, error } = await client.rpc("purchase_shop_item", { p_item_slug: slug, p_quantity: 1 });
+      if (error) throw error;
+      if (!data?.ok) throw new Error("Purchase could not be completed.");
+      setCoinBalance(Number(data.balance ?? 0));
+      notify("Item added to your inventory.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Purchase failed.");
+    } finally {
+      setShopBuying(null);
+    }
+  };
 
   const [allActivityRead, setAllActivityRead] = useState(false);
   const [message, setMessage] = useState("");
@@ -345,7 +390,7 @@ function App() {
       <main className={`main-content ${tab === "Home" ? "home-main" : ""}`}><div key={tab} className="nav-screen-enter">{content}</div></main>
       <nav className="bottom-nav">{nav.map(n=>{const Icon=n.icon;return <button key={n.name} className={tab===n.name?"active":""} onClick={()=>setTab(n.name)}>{n.name==="Profile"?<Avatar name="You" initials="Y" size="nav"/>:Icon&&<Icon size={20} strokeWidth={tab===n.name?2.4:1.8}/>}<span>{n.name}</span></button>})}</nav>
       {tab !== "Home" && <button className="floating-streak" onClick={() => setStreakOpen(true)}><AssetIcon src={iconAssets.login}/><span><b>7</b><small>day streak</small></span></button>}
-      {shopOpen && <div className="shop-backdrop" onClick={()=>setShopOpen(false)}><section className="shop-panel" onClick={e=>e.stopPropagation()}><header className="shop-panel-head"><div><span className="eyebrow">MUTUAL SPACE</span><h2>Item Shop</h2><p>Use Coins to unlock profile items and more.</p></div><button className="plain-icon" onClick={()=>setShopOpen(false)} aria-label="Close shop"><X size={20}/></button></header><div className="shop-wallet"><Coins size={21}/><div><small>Your balance</small><strong>{coinBalance} Coins</strong></div></div><div className="shop-coming-soon"><ShoppingBag size={25}/><strong>Something good is coming.</strong><span>New items will be released here. Stay tuned!</span></div></section></div>}
+      {shopOpen && <div className="shop-backdrop" onClick={()=>setShopOpen(false)}><section className="shop-panel" onClick={e=>e.stopPropagation()}><header className="shop-panel-head"><div><span className="eyebrow">MUTUAL SPACE</span><h2>Item Shop</h2><p>Use Coins to unlock profile items and more.</p></div><button className="plain-icon" onClick={()=>setShopOpen(false)} aria-label="Close shop"><X size={20}/></button></header><div className="shop-wallet"><Coins size={21}/><div><small>Your balance</small><strong>{coinBalance.toLocaleString()} Coins</strong></div></div>{shopItems.length ? <div className="shop-items-list">{shopItems.map(item=><article className="shop-item" key={item.id}><div className="shop-item-copy"><strong>{item.name}</strong><span>{item.description}</span><small>{item.price.toLocaleString()} Coins</small></div><button className="shop-buy-button" disabled={shopBuying!==null || coinBalance<item.price} onClick={()=>void purchaseShopItem(item.slug)}>{shopBuying===item.slug?"Buying…":coinBalance<item.price?"Not enough":"Buy"}</button></article>)}</div> : <div className="shop-coming-soon"><ShoppingBag size={25}/><strong>Something good is coming.</strong><span>New items will be released here. Stay tuned!</span></div></section></div>}
       {previewPerson && <div className="profile-sheet-backdrop" onClick={()=>setPreviewPerson(null)}><section className={`profile-bottom-sheet ${previewExpanded ? "expanded" : ""} ${sheetDragging ? "dragging" : ""}`} style={{ transform: `translate3d(0, ${sheetDragOffset}px, 0)` }} onClick={e=>e.stopPropagation()}><div className="sheet-drag-zone" onPointerDown={e=>{e.preventDefault();sheetPointerStart.current=e.clientY;setSheetDragging(true);setSheetDragOffset(0);e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(sheetPointerStart.current!==null){const delta=e.clientY-sheetPointerStart.current;setSheetDragOffset(Math.max(-220,Math.min(220,delta)));}}} onPointerUp={e=>{if(sheetPointerStart.current!==null){const delta=e.clientY-sheetPointerStart.current;if(delta < -45)setPreviewExpanded(true);else if(delta > 55){if(previewExpanded)setPreviewExpanded(false);else if(delta > 105)setPreviewPerson(null);}sheetPointerStart.current=null;setSheetDragging(false);setSheetDragOffset(0);}}} onPointerCancel={()=>{sheetPointerStart.current=null;setSheetDragging(false);setSheetDragOffset(0);}}><i/><span>{previewExpanded ? "Drag down to collapse" : "Drag up to expand"}</span><button className="plain-icon" onClick={()=>setPreviewPerson(null)}><X size={18}/></button></div><div className="sheet-profile-heading"><Avatar name={previewPerson.name} initials={previewPerson.initials} color={previewPerson.color} size="xl"/><div><h2>{previewPerson.name}</h2><span>{previewPerson.handle}</span></div><span className="age-pill">{previewPerson.gender}</span></div><p className="sheet-profile-bio">{previewPerson.bio}</p><div className="sheet-profile-section"><b>Categories</b><div className="tag-row">{previewPerson.categories.map(c=><span className="tag" key={c}>{c}</span>)}</div></div><div className="sheet-profile-section"><b>Interests & tags</b><div className="tag-row">{previewPerson.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div></div><div className="sheet-profile-details"><div><Globe2 size={15}/><span>Language</span><b>{previewPerson.tags.includes("Bahasa") ? "Bahasa Indonesia" : "English & Bahasa"}</b></div><div><Sparkles size={15}/><span>Preferences</span><b>Collaborative storytelling</b></div><div><Clock3 size={15}/><span>Availability</span><b>Active recently</b></div></div><div className="sheet-profile-actions"><button className="connect-action" onClick={()=>{setPreviewPerson(null);notify("Connection request sent");}}>Connect</button><button className="sheet-full-profile" onClick={()=>{setPreviewPerson(null);setFullProfile(previewPerson.name);}}>View full profile <ChevronRight size={15}/></button></div></section></div>}
       {streakOpen && <div className="modal-backdrop" onClick={()=>setStreakOpen(false)}><section className="streak-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setStreakOpen(false)}><X size={19}/></button><AssetIcon src={iconAssets.login} className="streak-large"/><span className="eyebrow">YOUR DAILY MOMENTUM</span><h2>7 day streak</h2><p>Showing up regularly helps your community feel a little closer.</p><div className="week-days">{["M","T","W","T","F","S","S"].map((d,i)=><div className={i<5?"done":i===5?"today":""} key={i}><span>{d}</span><i>{i<5?<Check size={13}/>:i===5?<Flame size={13}/>:null}</i></div>)}</div><div className="streak-note"><Sparkles size={16}/> Your next milestone is 14 days.</div><button className="connect-action full" onClick={()=>setStreakOpen(false)}>Nice, got it</button></section></div>}
       {settingsOpen && <div className="modal-backdrop" onClick={()=>setSettingsOpen(false)}><section className="settings-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT YOURS</span><h2>Settings & privacy</h2></div><button className="plain-icon" onClick={()=>setSettingsOpen(false)}><X/></button></div><div className="settings-section"><b>APPEARANCE</b><div className="settings-row theme-setting-row"><span><strong>Theme</strong><small>Choose how Mutual Space looks.</small></span><div className="theme-switch"><button type="button" className={theme==="light"?"selected":""} onClick={()=>setTheme("light")}><span>☀</span> Light</button><button type="button" className={theme==="dark"?"selected":""} onClick={()=>setTheme("dark")}><span>☾</span> Dark</button></div></div><div className="settings-row"><span><strong>Reduced motion</strong><small>Use simpler transitions across the app.</small></span><input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)}/></div></div><div className="settings-section"><b>NOTIFICATIONS</b><div className="settings-row"><span><strong>Push notifications</strong><small>Preview notification preferences.</small></span><input type="checkbox" checked={pushNotifications} onChange={e=>setPushNotifications(e.target.checked)}/></div></div><div className="settings-section"><b>PRIVACY</b><div className="settings-row"><span><strong>Show activity status</strong><small>Let connections see when you're recently active.</small></span><input type="checkbox" checked={showActivityStatus} onChange={e=>setShowActivityStatus(e.target.checked)}/></div><p className="modal-footnote">These controls are UI previews only. Account-level privacy enforcement will be handled in the backend.</p></div><button className="connect-action full" onClick={()=>setSettingsOpen(false)}>Done</button></section></div>}
