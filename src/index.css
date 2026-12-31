@@ -1538,3 +1538,35 @@
   font-size:10px;
 }
 .home-discovery .home-filter-inline small{min-width:17px;height:17px;display:grid;place-items:center;border-radius:9px}
+
+
+/* Home discovery: keep member status and safety menu aligned at the photo's top edge. */
+.home-discovery .home-photo-card .profile-badge{
+  top:16px;
+  bottom:auto;
+  left:16px;
+  min-height:36px;
+  padding:0 12px;
+  border-radius:18px;
+  background:rgba(8,16,27,.72);
+  border:1px solid rgba(220,238,255,.2);
+  backdrop-filter:blur(12px);
+  font-size:10px;
+  z-index:4;
+}
+.home-discovery .home-photo-card .more-button{
+  top:16px;
+  right:16px;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:rgba(8,16,27,.72);
+  border:1px solid rgba(220,238,255,.2);
+  backdrop-filter:blur(12px);
+  z-index:5;
+}
+.home-discovery .home-photo-card .home-action-popover{
+  top:60px;
+  right:16px;
+  z-index:8;
+}
