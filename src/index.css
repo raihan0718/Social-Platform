@@ -883,7 +883,7 @@
  --ms-accent:#b78be8;--ms-accent-strong:#9563ca;--ms-radius:18px;
  --ms-border:rgba(205,180,230,.13);--ms-shadow:0 12px 34px rgba(0,0,0,.18);
 }
-.app-shell .main-content{padding-top:24px}
+.app-shell:not(.home-shell) .main-content{padding-top:24px}
 .app-shell .section-heading{margin-bottom:20px}
 .app-shell .section-heading h1{letter-spacing:-.8px}
 .app-shell .section-heading p{line-height:1.55}
@@ -1078,7 +1078,7 @@
 
 /* Fine spacing on compact portrait screens */
 @media(max-width:390px){
- .app-shell .main-content{padding-left:16px;padding-right:16px}
+ .app-shell:not(.home-shell) .main-content{padding-left:16px;padding-right:16px}
  .app-shell .bottom-nav button span{font-size:9px}
  .app-shell .post-card{padding:14px}
  .app-shell .profile-editor-page{padding-left:14px;padding-right:14px}
