@@ -21,7 +21,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $function$
 declare
   claimed boolean;
 begin
@@ -35,7 +35,7 @@ begin
 
   return coalesce(claimed, false);
 end;
-$;
+$function$;
 
 revoke all on function public.claim_telegram_webhook_update(bigint) from public, anon, authenticated;
 grant execute on function public.claim_telegram_webhook_update(bigint) to service_role;
