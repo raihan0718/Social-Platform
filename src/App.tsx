@@ -60,6 +60,7 @@ function App() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatLoading, setChatLoading] = useState(false);
   const [chatSending, setChatSending] = useState(false);
+  const [chatDetailsOpen, setChatDetailsOpen] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [previewPerson, setPreviewPerson] = useState<DiscoveryProfile | null>(null);
   const [discoveryPeople, setDiscoveryPeople] = useState<DiscoveryProfile[]>([]);
@@ -262,9 +263,10 @@ function App() {
         if (authError) throw authError;
         if (!user) return;
         if (active) setCurrentUserId(user.id);
-        const { data: memberships, error: membershipError } = await supabase.from("conversation_members").select("conversation_id").eq("user_id", user.id);
+        const { data: memberships, error: membershipError } = await supabase.from("conversation_members").select("conversation_id,last_read_at").eq("user_id", user.id);
         if (membershipError) throw membershipError;
         const ids = [...new Set((memberships ?? []).map(row => row.conversation_id))];
+        const readMap = new Map((memberships ?? []).map(row => [row.conversation_id, row.last_read_at]));
         if (!ids.length) { if (active) setBackendChats([]); return; }
         const [{ data: conversations, error: conversationsError }, { data: members, error: membersError }, { data: streaks, error: streakError }, { data: latestMessages, error: messagesError }] = await Promise.all([
           supabase.from("conversations").select("id,title,conversation_type,updated_at").in("id", ids).order("updated_at", { ascending: false }),
@@ -295,7 +297,7 @@ function App() {
           const date = latest?.created_at || conversation.updated_at;
           const elapsed = date ? Math.max(0, Date.now() - new Date(date).getTime()) : 0;
           const time = !date ? "" : elapsed < 60000 ? "now" : elapsed < 3600000 ? Math.floor(elapsed/60000)+"m" : elapsed < 86400000 ? Math.floor(elapsed/3600000)+"h" : Math.floor(elapsed/86400000)+"d";
-          return { id: conversation.id, name, last, time, streak: streakMap.get(conversation.id) ?? 0, initials: name.trim().charAt(0).toUpperCase() || "M", color: "lavender", unread: false, otherUserId: otherId ?? "" };
+          return { id: conversation.id, name, last, time, streak: streakMap.get(conversation.id) ?? 0, initials: name.trim().charAt(0).toUpperCase() || "M", color: "blue", unread: Boolean(latest && latest.sender_id !== user.id && (!readMap.get(conversation.id) || new Date(latest.created_at).getTime() > new Date(readMap.get(conversation.id) as string).getTime())), otherUserId: otherId ?? "" };
         });
         if (active) setBackendChats(next);
       } catch (error) {
@@ -314,7 +316,12 @@ function App() {
       try {
         const { data, error } = await supabase!.from("messages").select("id,conversation_id,sender_id,body,created_at,deleted_at").eq("conversation_id", chatOpen).order("created_at", { ascending: true }).limit(500);
         if (error) throw error;
-        if (active) setChatMessages((data ?? []) as ChatMessage[]);
+        if (active) {
+          setChatMessages((data ?? []) as ChatMessage[]);
+          const { error: readError } = await supabase!.from("conversation_members").update({ last_read_at: new Date().toISOString() }).eq("conversation_id", chatOpen).eq("user_id", currentUserId);
+          if (readError) throw readError;
+          setBackendChats(current => current.map(chat => chat.id === chatOpen ? { ...chat, unread: false } : chat));
+        }
       } catch (error) {
         if (active) notify("Could not load messages: " + (error instanceof Error ? error.message : String(error)));
       } finally {
@@ -325,11 +332,17 @@ function App() {
     const channel = supabase.channel("messages-" + chatOpen)
       .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + chatOpen }, payload => {
         if (!active) return;
-        if (payload.eventType === "INSERT") setChatMessages(current => current.some(item => item.id === (payload.new as any).id) ? current : [...current, payload.new as ChatMessage]);
+        if (payload.eventType === "INSERT") {
+          const incoming = payload.new as ChatMessage;
+          setChatMessages(current => current.some(item => item.id === incoming.id) ? current : [...current, incoming]);
+          if (incoming.sender_id !== currentUserId) {
+            void supabase!.from("conversation_members").update({ last_read_at: new Date().toISOString() }).eq("conversation_id", chatOpen).eq("user_id", currentUserId);
+          }
+        }
         if (payload.eventType === "UPDATE") setChatMessages(current => current.map(item => item.id === (payload.new as any).id ? payload.new as ChatMessage : item));
       }).subscribe();
     return () => { active = false; void supabase!.removeChannel(channel); };
-  }, [chatOpen]);
+  }, [chatOpen, currentUserId]);
 
   const sendChatMessage = async () => {
     const body = message.trim();
@@ -555,7 +568,7 @@ function App() {
       <>
         <div className="section-heading"><div><span className="eyebrow">YOUR CONNECTIONS</span><h1>Messages<span className="title-dot">.</span></h1><p>Conversations with your people.</p></div></div>
         <div className="message-search"><Search size={17}/><input value={messageQuery} onChange={e=>setMessageQuery(e.target.value)} placeholder="Search conversations"/></div>
-        <div className="chat-list">{backendChats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).map(c => <button className="chat-row" key={c.id} onClick={() => setChatOpen(c.id)}><Avatar name={c.name} initials={c.initials} color={c.color}/><div className="chat-main"><div><strong>{c.name}</strong><span>{c.time}</span></div><p>{c.last}</p><div className="chat-streak"><AssetIcon src={iconAssets.chat}/> <b>{c.streak || "Start a streak"}</b><span>{c.streak ? "day chat streak" : "Say hello to begin"}</span></div></div><ChevronRight size={17} className="chat-chevron"/></button>)}{backendChats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).length===0 && <div className="empty-state-card"><MessageCircle size={22}/><strong>No conversations yet</strong><span>Your conversations will appear here.</span></div>}</div>
+        <div className="chat-list">{backendChats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).map(c => <button className={`chat-row ${c.unread ? "unread" : ""}`} key={c.id} onClick={() => setChatOpen(c.id)}><Avatar name={c.name} initials={c.initials} color={c.color}/><div className="chat-main"><div><strong>{c.name}</strong><span>{c.time}</span></div><p>{c.last}</p><div className="chat-streak"><AssetIcon src={iconAssets.chat}/> <b>{c.streak || "Start a streak"}</b><span>{c.streak ? "day chat streak" : "Say hello to begin"}</span></div></div>{c.unread && <span className="chat-unread-label">NEW</span>}<ChevronRight size={17} className="chat-chevron"/></button>)}{backendChats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).length===0 && <div className="empty-state-card"><MessageCircle size={22}/><strong>No conversations yet</strong><span>Your conversations will appear here.</span></div>}</div>
       </>
     );
     if (tab === "Activity") return (
@@ -596,7 +609,7 @@ function App() {
   );
 
   if (chatOpen && activeChat) return (
-    <div className={`app-shell chat-shell ${theme === "light" ? "light-theme" : ""}`}><header className="chat-header"><button className="icon-button" onClick={() => setChatOpen(null)}><ArrowLeft size={20}/></button><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span><i className="online-dot"/> Conversation</span></div><button className="plain-icon" onClick={() => notify("Conversation details")}><MoreHorizontal/></button></header><div className="chat-streak-banner"><AssetIcon src={iconAssets.chat}/><div><strong>{activeChat.streak ? activeChat.streak + " day chat streak" : "Your chat streak starts here"}</strong><span>Keep the conversation meaningful.</span></div></div><div className="chat-messages">{chatLoading ? <div className="empty-state-card">Loading messages…</div> : chatMessages.length === 0 ? <div className="empty-state-card"><MessageCircle size={22}/><strong>Say hello</strong><span>Start the conversation with a message.</span></div> : chatMessages.map(item => <div className={`bubble ${item.sender_id === currentUserId ? "sent" : "received"}`} key={item.id}>{item.deleted_at ? "Message deleted" : item.body}<span>{new Date(item.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span></div>)}</div><form className="chat-input" onSubmit={e=>{e.preventDefault();void sendChatMessage();}}><button type="button" className="plain-icon" onClick={()=>notify("Media messages coming soon")}><Plus/></button><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write a message..." /><button className="send-button" type="submit" disabled={chatSending || !message.trim()}><Send size={18}/></button></form></div>
+    <div className={`app-shell chat-shell ${theme === "light" ? "light-theme" : ""}`}><header className="chat-header"><button className="icon-button" onClick={() => setChatOpen(null)}><ArrowLeft size={20}/></button><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span><i className="online-dot"/> Conversation</span></div><button className="plain-icon" aria-label="Conversation details" onClick={() => setChatDetailsOpen(true)}><MoreHorizontal/></button></header><div className="chat-streak-banner"><AssetIcon src={iconAssets.chat}/><div><strong>{activeChat.streak ? activeChat.streak + " day chat streak" : "Your chat streak starts here"}</strong><span>Keep the conversation meaningful.</span></div></div><div className="chat-messages">{chatLoading ? <div className="empty-state-card">Loading messages…</div> : chatMessages.length === 0 ? <div className="empty-state-card"><MessageCircle size={22}/><strong>Say hello</strong><span>Start the conversation with a message.</span></div> : chatMessages.map(item => <div className={`bubble ${item.sender_id === currentUserId ? "sent" : "received"}`} key={item.id}>{item.deleted_at ? "Message deleted" : item.body}<span>{new Date(item.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span></div>)}</div><form className="chat-input" onSubmit={e=>{e.preventDefault();void sendChatMessage();}}><button type="button" className="plain-icon" onClick={()=>notify("Media messages coming soon")}><Plus/></button><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write a message..." /><button className="send-button" type="submit" disabled={chatSending || !message.trim()}><Send size={18}/></button></form>{chatDetailsOpen && <div className="modal-backdrop" onClick={() => setChatDetailsOpen(false)}><section className="chat-details-modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONVERSATION</span><h2>{activeChat.name}</h2></div><button className="plain-icon" onClick={() => setChatDetailsOpen(false)} aria-label="Close details"><X size={19}/></button></div><div className="chat-details-person"><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span>Mutual Space connection</span></div></div><div className="chat-details-streak"><AssetIcon src={iconAssets.chat}/><span><strong>{activeChat.streak} day chat streak</strong><small>Keep conversations kind and meaningful.</small></span></div><button className="connect-action full" onClick={() => setChatDetailsOpen(false)}>Done</button></section></div>}</div>
   );
 
   return (
