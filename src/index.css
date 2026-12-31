@@ -66,7 +66,7 @@
 .profile-card:active{cursor:grabbing}
 
 /* Full-bleed Home discovery layout */
-.home-shell{width:100%;max-width:520px;height:100dvh;min-height:100dvh;margin:0 auto;padding:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:#0b1928}
+.home-shell{width:100%;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:#0b1928}
 .home-shell .home-main{padding:max(12px,env(safe-area-inset-top)) 14px 10px}
 .home-shell .bottom-nav{position:relative;left:auto;bottom:auto;transform:none;width:100%;flex:none;height:72px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
 .home-discovery{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
@@ -254,7 +254,7 @@
 .home-shell{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
 .home-shell .home-main{display:flex;flex:1 1 0%;min-height:0;height:0;padding:0;overflow:hidden;}
 .home-shell .home-main>.nav-screen-enter{display:flex;flex:1 1 0%;min-height:0;width:100%;height:100%;overflow:hidden;}
-.home-shell .home-discovery{position:relative;display:flex;flex:1 1 0%;width:100vw;max-width:100vw;height:100%;min-height:0;margin-left:calc((100% - 100vw)/2);gap:0;overflow:hidden;}
+.home-shell .home-discovery{position:relative;display:flex;flex:1 1 0%;width:100%;max-width:100%;height:100%;min-height:0;margin-left:0;gap:0;overflow:hidden;}
 .home-shell .home-discovery .home-photo-card{position:absolute;inset:0;left:0;right:0;min-height:0;height:100%;width:100%;border-radius:0;}
 .home-shell .home-discovery .home-brand-row{position:relative;z-index:5;flex:none;}
 .home-shell .home-discovery .home-filter-row{position:absolute;z-index:6;top:66px;left:14px;right:14px;}
