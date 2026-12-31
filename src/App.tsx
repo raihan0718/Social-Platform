@@ -393,25 +393,41 @@ function App() {
 
   const editChatMessage = async (item: ChatMessage) => {
     const nextBody = message.trim();
-    if (!nextBody || !supabase || item.sender_id !== currentUserId) return;
-    const { data, error } = await supabase.from("messages").update({ body: nextBody, edited_at: new Date().toISOString() }).eq("id", item.id).eq("sender_id", currentUserId).select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
-    if (error) { notify("Could not edit message: " + error.message); return; }
-    setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
-    setBackendChats(current => current.map(chat => chat.id === item.conversation_id ? { ...chat, last: nextBody } : chat));
-    setMessage(""); setEditingMessageId(null); setSelectedChatMessage(null);
+    if (!nextBody || !supabase || item.sender_id !== currentUserId || chatSending) return;
+    setChatSending(true);
+    try {
+      const { data, error } = await supabase.from("messages")
+        .update({ body: nextBody, edited_at: new Date().toISOString() })
+        .eq("id", item.id).eq("sender_id", currentUserId).is("deleted_at", null)
+        .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
+      if (error) throw error;
+      setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
+      setBackendChats(current => current.map(chat => chat.id === item.conversation_id ? { ...chat, last: nextBody } : chat));
+      setMessage(""); setEditingMessageId(null); setSelectedChatMessage(null);
+    } catch (error) {
+      notify("Could not edit message: " + (error instanceof Error ? error.message : String(error)));
+    } finally {
+      setChatSending(false);
+    }
   };
   const deleteChatMessage = async (item: ChatMessage) => {
-    if (!supabase || item.sender_id !== currentUserId || item.deleted_at) return;
-    const deletedAt = new Date().toISOString();
-    const { data, error } = await supabase.from("messages")
-      .update({ body: "This message was deleted", deleted_at: deletedAt })
-      .eq("id", item.id).eq("sender_id", currentUserId).is("deleted_at", null)
-      .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").maybeSingle();
-    if (error) { notify("Could not delete message: " + error.message); return; }
-    if (!data) { notify("Message could not be deleted. Refresh the chat and try again."); return; }
-    setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
-    setSelectedChatMessage(null);
-    notify("Message deleted");
+    if (!supabase || item.sender_id !== currentUserId || item.deleted_at || chatSending) return;
+    setChatSending(true);
+    try {
+      const { data, error } = await supabase.from("messages")
+        .update({ body: "This message was deleted", deleted_at: new Date().toISOString() })
+        .eq("id", item.id).eq("sender_id", currentUserId).is("deleted_at", null)
+        .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
+      if (error) throw error;
+      setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
+      setBackendChats(current => current.map(chat => chat.id === item.conversation_id ? { ...chat, last: "This message was deleted" } : chat));
+      setSelectedChatMessage(null);
+      notify("Message deleted");
+    } catch (error) {
+      notify("Could not delete message: " + (error instanceof Error ? error.message : String(error)));
+    } finally {
+      setChatSending(false);
+    }
   };
   const removeChatRoom = async () => {
     if (!supabase || !currentUserId || !chatOpen) return;
@@ -727,7 +743,7 @@ function App() {
         {editingMessageId && <div className="chat-edit-label"><Pencil size={13}/><span>Editing message</span><button type="button" onClick={() => { setEditingMessageId(null); setMessage(""); }} aria-label="Cancel edit"><X size={15}/></button></div>}
         <div className="chat-compose-row">
           {!editingMessageId && <button type="button" className="plain-icon" onClick={()=>notify("Media messages coming soon")}><Plus/></button>}
-          <textarea rows={1} value={message} onChange={e=>setMessage(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();const item=editingMessageId?chatMessages.find(row=>row.id===editingMessageId):null;if(item)void editChatMessage(item);else void sendChatMessage();}}} placeholder={editingMessageId ? "Edit message..." : "Message"} />
+          <textarea rows={1} value={message} onChange={e=>setMessage(e.target.value)} onKeyDown={e=>{if((e.key==="Enter"||e.keyCode===13)&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.stopPropagation();const item=editingMessageId?chatMessages.find(row=>row.id===editingMessageId):null;if(item)void editChatMessage(item);else void sendChatMessage();}}} placeholder={editingMessageId ? "Edit message..." : "Message"} />
           <button className="send-button" type="submit" disabled={chatSending || !message.trim()}>{editingMessageId ? <Check size={18}/> : <Send size={18}/>}</button>
         </div>
       </form>
