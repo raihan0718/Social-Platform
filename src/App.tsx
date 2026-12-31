@@ -29,7 +29,7 @@ const feed = [
   { name: "Ren", handle: "@renwrites", time: "1 hr", type: "OPEN TALK", title: "What makes a good character?", body: "For me it’s the little contradictions. A character can be brave and still avoid one very specific conversation.", tags: ["Discussion", "Writing"], likes: 18, comments: 4, initials: "R", color: "blue" },
 ];
 type ChatSummary = { id: string; name: string; last: string; time: string; streak: number; initials: string; color: string; unread: boolean; unreadCount: number; otherUserId: string; otherReadAt: string | null };
-type ChatMessage = { id: string; conversation_id: string; sender_id: string; body: string; created_at: string; edited_at?: string | null; deleted_at: string | null };
+type ChatMessage = { id: string; conversation_id: string; sender_id: string; body: string; created_at: string; delivered_at?: string | null; edited_at?: string | null; deleted_at: string | null };
 type DiscoveryProfile = { id: string; name: string; handle: string; age: string; bio: string; tags: string[]; hobbies: string[]; languages: string[]; availability: string; initials: string; color: string; mutuals: number; gender: Gender; categories: string[]; avatar: string | null; banner: string | null };
 const iconAssets = {
   match: matchIcon,
@@ -271,13 +271,14 @@ function App() {
         const { data: memberships, error: membershipError } = await supabase.from("conversation_members").select("conversation_id,last_read_at").eq("user_id", user.id);
         if (membershipError) throw membershipError;
         const ids = [...new Set((memberships ?? []).map(row => row.conversation_id))];
+        if (tab === "Messages" && ids.length) { await Promise.all(ids.map(conversationId => supabase.rpc("mark_conversation_messages_delivered", { p_conversation_id: conversationId }))); }
         const readMap = new Map((memberships ?? []).map(row => [row.conversation_id, row.last_read_at]));
         if (!ids.length) { if (active) setBackendChats([]); return; }
         const [{ data: conversations, error: conversationsError }, { data: members, error: membersError }, { data: streaks, error: streakError }, { data: latestMessages, error: messagesError }] = await Promise.all([
           supabase.from("conversations").select("id,title,conversation_type,updated_at").in("id", ids).order("updated_at", { ascending: false }),
           supabase.from("conversation_members").select("conversation_id,user_id,last_read_at").in("conversation_id", ids).neq("user_id", user.id),
           supabase.from("chat_streaks").select("conversation_id,current_days").in("conversation_id", ids),
-          supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,deleted_at").in("conversation_id", ids).order("created_at", { ascending: false }).limit(500),
+          supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,delivered_at,deleted_at").in("conversation_id", ids).order("created_at", { ascending: false }).limit(500),
         ]);
         if (conversationsError) throw conversationsError;
         if (membersError) throw membersError;
@@ -341,7 +342,7 @@ function App() {
     setChatLoading(true);
     const loadMessages = async () => {
       try {
-        const { data, error } = await supabase!.from("messages").select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").eq("conversation_id", chatOpen).order("created_at", { ascending: true }).limit(500);
+        const { data, error } = await supabase!.from("messages").select("id,conversation_id,sender_id,body,created_at,delivered_at,edited_at,deleted_at").eq("conversation_id", chatOpen).order("created_at", { ascending: true }).limit(500);
         if (error) throw error;
         if (active) {
           setChatMessages((data ?? []) as ChatMessage[]);
@@ -363,6 +364,7 @@ function App() {
           const incoming = payload.new as ChatMessage;
           setChatMessages(current => current.some(item => item.id === incoming.id) ? current : [...current, incoming]);
           if (incoming.sender_id !== currentUserId) {
+            void supabase!.rpc("mark_conversation_messages_delivered", { p_conversation_id: chatOpen });
             void supabase!.from("conversation_members").update({ last_read_at: new Date().toISOString() }).eq("conversation_id", chatOpen).eq("user_id", currentUserId);
           }
         }
@@ -696,7 +698,7 @@ function App() {
       <div className="chat-messages" ref={chatMessagesRef}>
         {chatLoading ? <div className="empty-state-card">Loading messages…</div> : chatMessages.length === 0 ? <div className="empty-state-card"><MessageCircle size={22}/><strong>Say hello</strong><span>Start the conversation with a message.</span></div> : chatMessages.map(item => {
           const own = item.sender_id === currentUserId;
-          const read = Boolean(own && activeChat.otherReadAt && new Date(activeChat.otherReadAt).getTime() >= new Date(item.created_at).getTime());
+          const read = Boolean(own && activeChat.otherReadAt && new Date(activeChat.otherReadAt).getTime() >= new Date(item.created_at).getTime());\n          const delivered = Boolean(own && (item.delivered_at || read));
           return <div className={`bubble ${own ? "sent" : "received"} ${selectedChatMessage === item.id ? "selected" : ""}`} key={item.id}
             onContextMenu={e => { e.preventDefault(); setSelectedChatMessage(item.id); }}
             onTouchStart={() => { const id = item.id; if (chatHoldTimer.current) window.clearTimeout(chatHoldTimer.current); chatHoldTimer.current = window.setTimeout(() => setSelectedChatMessage(id), 520); }}
