@@ -271,7 +271,7 @@ function App() {
         const { data: memberships, error: membershipError } = await supabase.from("conversation_members").select("conversation_id,last_read_at").eq("user_id", user.id);
         if (membershipError) throw membershipError;
         const ids = [...new Set((memberships ?? []).map(row => row.conversation_id))];
-        if (tab === "Messages" && ids.length) { await Promise.all(ids.map(conversationId => supabase.rpc("mark_conversation_messages_delivered", { p_conversation_id: conversationId }))); }
+        if (tab === "Messages" && ids.length) { await Promise.all(ids.map(conversationId => supabase!.rpc("mark_conversation_messages_delivered", { p_conversation_id: conversationId }))); }
         const readMap = new Map((memberships ?? []).map(row => [row.conversation_id, row.last_read_at]));
         if (!ids.length) { if (active) setBackendChats([]); return; }
         const [{ data: conversations, error: conversationsError }, { data: members, error: membersError }, { data: streaks, error: streakError }, { data: latestMessages, error: messagesError }] = await Promise.all([
