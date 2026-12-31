@@ -393,17 +393,22 @@ function App() {
 
   const editChatMessage = async (item: ChatMessage) => {
     const nextBody = message.trim();
-    if (!nextBody || !supabase || item.sender_id !== currentUserId || chatSending) return;
+    if (!nextBody) { notify("Message cannot be empty."); return; }
+    if (!supabase) { notify("Chat database is not connected. Refresh and try again."); return; }
+    if (!currentUserId || item.sender_id !== currentUserId) { notify("You can only edit your own messages."); return; }
+    if (chatSending) { notify("Please wait for the current message action to finish."); return; }
     setChatSending(true);
     try {
       const { data, error } = await supabase.from("messages")
         .update({ body: nextBody, edited_at: new Date().toISOString() })
         .eq("id", item.id).eq("sender_id", currentUserId).is("deleted_at", null)
-        .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
+        .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error("No message was updated. Check that this message still exists and belongs to your account.");
       setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
       setBackendChats(current => current.map(chat => chat.id === item.conversation_id ? { ...chat, last: nextBody } : chat));
       setMessage(""); setEditingMessageId(null); setSelectedChatMessage(null);
+      notify("Message edited");
     } catch (error) {
       notify("Could not edit message: " + (error instanceof Error ? error.message : String(error)));
     } finally {
@@ -411,14 +416,18 @@ function App() {
     }
   };
   const deleteChatMessage = async (item: ChatMessage) => {
-    if (!supabase || item.sender_id !== currentUserId || item.deleted_at || chatSending) return;
+    if (!supabase) { notify("Chat database is not connected. Refresh and try again."); return; }
+    if (!currentUserId || item.sender_id !== currentUserId) { notify("You can only delete your own messages."); return; }
+    if (item.deleted_at) { setSelectedChatMessage(null); notify("This message was already deleted."); return; }
+    if (chatSending) { notify("Please wait for the current message action to finish."); return; }
     setChatSending(true);
     try {
       const { data, error } = await supabase.from("messages")
         .update({ body: "This message was deleted", deleted_at: new Date().toISOString() })
         .eq("id", item.id).eq("sender_id", currentUserId).is("deleted_at", null)
-        .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
+        .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error("No message was deleted. It may already be deleted or the database policy blocked the update.");
       setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
       setBackendChats(current => current.map(chat => chat.id === item.conversation_id ? { ...chat, last: "This message was deleted" } : chat));
       setSelectedChatMessage(null);
@@ -735,8 +744,8 @@ function App() {
       </div>
       {selectedChatMessage && (() => { const item = chatMessages.find(row => row.id === selectedChatMessage); if (!item) return null; return <div className="message-action-sheet">
         <button onClick={() => { void navigator.clipboard?.writeText(item.body); setSelectedChatMessage(null); notify("Message copied"); }}><Copy size={16}/> Copy</button>
-        {item.sender_id === currentUserId && !item.deleted_at && <button onClick={() => { setEditingMessageId(item.id); setMessage(item.body); setSelectedChatMessage(null); }}><Pencil size={16}/> Edit</button>}
-        {item.sender_id === currentUserId && !item.deleted_at && <button className="danger" onClick={() => { void deleteChatMessage(item); }}><Trash2 size={16}/> Delete</button>}
+        {item.sender_id === currentUserId && !item.deleted_at && <button type="button" disabled={chatSending} onClick={e => { e.preventDefault(); e.stopPropagation(); setEditingMessageId(item.id); setMessage(item.body); setSelectedChatMessage(null); }}><Pencil size={16}/> Edit</button>}
+        {item.sender_id === currentUserId && !item.deleted_at && <button type="button" className="danger" disabled={chatSending} onClick={e => { e.preventDefault(); e.stopPropagation(); void deleteChatMessage(item); }}><Trash2 size={16}/> Delete</button>}
         <button onClick={() => setSelectedChatMessage(null)}>Cancel</button>
       </div>; })()}
       <form className={`chat-input ${editingMessageId ? "is-editing" : ""}`} onSubmit={e=>{e.preventDefault(); const item = editingMessageId ? chatMessages.find(row => row.id === editingMessageId) : null; if (item) void editChatMessage(item); else void sendChatMessage();}}>
