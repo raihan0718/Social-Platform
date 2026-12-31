@@ -1460,3 +1460,55 @@
   .home-photo-identity .profile-name-row h2{font-size:21px;}
   .home-photo-identity .profile-bio{font-size:11px;margin:3px 0;}
 }
+
+
+/* Connect full profile: same cover + overlapping avatar composition as the member's own profile. */
+.full-profile-content .full-profile-art{
+  height:145px;
+  margin:0 -18px 0;
+  background-color:#17283a;
+  background-size:cover;
+  background-position:center;
+  border-radius:0;
+}
+.full-profile-content .full-profile-art:not([style*="background-image"]){
+  background:linear-gradient(130deg,#243f59,#111d2b 72%);
+}
+.full-profile-content .full-profile-art .profile-badge{
+  left:14px;
+  bottom:12px;
+}
+.full-profile-content .full-profile-identity{
+  margin-top:0;
+  align-items:flex-start;
+  gap:12px;
+  min-height:86px;
+}
+.full-profile-content .full-profile-avatar-photo{
+  width:86px;
+  height:86px;
+  flex:0 0 86px;
+  margin-top:-38px;
+  position:relative;
+  z-index:2;
+  object-fit:cover;
+  border:3px solid #101a27;
+  border-radius:27px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.full-profile-content .full-profile-identity>.avatar{
+  width:86px;
+  height:86px;
+  flex:0 0 86px;
+  margin-top:-38px;
+  border:3px solid #101a27;
+  border-radius:27px;
+  position:relative;
+  z-index:2;
+}
+.full-profile-content .full-profile-identity>div{
+  padding-top:10px;
+}
+.full-profile-content .full-profile-identity>.age-pill{
+  margin-top:12px;
+}
