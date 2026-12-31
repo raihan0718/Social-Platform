@@ -1350,3 +1350,46 @@
  border:1px solid rgba(190,151,226,.2);background:#211b2a
 }
 .sheet-profile-banner img{display:block;width:100%;height:100%;object-fit:cover}
+
+
+/* Home discovery refresh: prioritize the member avatar and give profile details a calmer glass panel. */
+.home-discovery .home-photo-card .profile-art-photo{
+  object-fit:cover;
+  object-position:center 28%;
+}
+.home-discovery .home-photo-card .profile-art.has-profile-photo:after{
+  background:linear-gradient(180deg,rgba(8,6,12,.12) 0%,rgba(8,6,12,.02) 35%,rgba(8,6,12,.22) 58%,rgba(8,6,12,.74) 100%);
+}
+.home-discovery .home-photo-overlay{
+  left:12px;
+  right:12px;
+  bottom:12px;
+  padding:18px 17px calc(14px + env(safe-area-inset-bottom));
+  gap:11px;
+  border:1px solid rgba(238,220,255,.16);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(20,15,27,.88),rgba(13,10,18,.92));
+  box-shadow:0 16px 48px rgba(0,0,0,.28);
+  backdrop-filter:blur(18px);
+}
+.home-photo-identity .profile-name-row h2{
+  font-size:25px;
+  letter-spacing:-.55px;
+}
+.home-photo-identity .profile-bio{
+  max-width:42ch;
+}
+.home-photo-identity .profile-foot{
+  gap:12px;
+  flex-wrap:wrap;
+}
+.home-photo-actions{
+  padding-top:2px;
+}
+@media(max-height:700px){
+  .home-discovery .home-photo-overlay{
+    bottom:8px;
+    padding:13px 14px calc(10px + env(safe-area-inset-bottom));
+    gap:8px;
+  }
+}
