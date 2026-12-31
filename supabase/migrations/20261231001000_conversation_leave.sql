@@ -8,7 +8,7 @@ using (user_id = (select auth.uid()));
 
 grant delete on public.conversation_members to authenticated;
 
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_publication_tables
@@ -19,6 +19,6 @@ begin
     alter publication supabase_realtime add table public.conversation_members;
   end if;
 end;
-$;
+$$;
 
 commit;
