@@ -314,11 +314,11 @@ function App() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
         const incoming = payload.new as ChatMessage;
         setBackendChats(current => current.map(chat => chat.id === incoming.conversation_id
-          ? { ...chat, last: incoming.deleted_at ? "Message deleted" : incoming.body || "Media message", time: "now", unread: incoming.sender_id !== currentUserId }
+          ? { ...chat, last: incoming.deleted_at ? "Message deleted" : incoming.body || "Media message", time: "now", unread: incoming.sender_id !== currentUserId && chatOpen !== incoming.conversation_id }
           : chat));
       }).subscribe();
     return () => { void supabase.removeChannel(channel); };
-  }, [tab, currentUserId]);
+  }, [tab, currentUserId, chatOpen]);
 
   useEffect(() => {
     if (!chatOpen || !supabase) { setChatMessages([]); return; }
