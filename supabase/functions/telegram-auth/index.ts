@@ -223,14 +223,23 @@ serve(async (request: Request) => {
   const { data: photoProfile } = await supabase.from("profiles").select("avatar_url").eq("id", userId).maybeSingle();
   if (telegramUser.photoUrl && !photoProfile?.avatar_url) {
     try {
-      const photoUrl = new URL(telegramUser.photoUrl);
-      const hostAllowed = photoUrl.protocol === "https:" &&
-        (photoUrl.hostname === "t.me" || photoUrl.hostname === "telegram.org" ||
-          photoUrl.hostname.endsWith(".telegram.org"));
-      if (!hostAllowed || photoUrl.username || photoUrl.password || photoUrl.port) {
-        throw new Error("Telegram photo URL host is not allowed");
+      const isTelegramPhotoHost = (url: URL) =>
+        url.protocol === "https:" && !url.username && !url.password && !url.port &&
+        (url.hostname === "t.me" || url.hostname === "telegram.org" ||
+          url.hostname.endsWith(".telegram.org") || url.hostname === "telegram-cdn.org" ||
+          url.hostname.endsWith(".telegram-cdn.org"));
+      let photoUrl = new URL(telegramUser.photoUrl);
+      if (!isTelegramPhotoHost(photoUrl)) throw new Error("Telegram photo URL host is not allowed");
+      let photoResponse: Response | null = null;
+      for (let redirectCount = 0; redirectCount <= 3; redirectCount++) {
+        photoResponse = await fetch(photoUrl, { redirect: "manual", signal: AbortSignal.timeout(8000) });
+        if (![301, 302, 303, 307, 308].includes(photoResponse.status)) break;
+        const location = photoResponse.headers.get("location");
+        if (!location || redirectCount === 3) throw new Error("Telegram photo redirect is invalid");
+        photoUrl = new URL(location, photoUrl);
+        if (!isTelegramPhotoHost(photoUrl)) throw new Error("Telegram photo redirect host is not allowed");
       }
-      const photoResponse = await fetch(photoUrl, { redirect: "error", signal: AbortSignal.timeout(8000) });
+      if (!photoResponse) throw new Error("Telegram photo could not be loaded");
       const contentType = photoResponse.headers.get("content-type")?.split(";")[0]?.toLowerCase() ?? "";
       const declaredLength = Number(photoResponse.headers.get("content-length") ?? "0");
       const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
