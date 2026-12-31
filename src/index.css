@@ -66,9 +66,9 @@
 .profile-card:active{cursor:grabbing}
 
 /* Full-bleed Home discovery layout */
-.app-shell.home-shell{width:100%;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:#0b1928}
+.app-shell.home-shell{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:#0b1928}
 .home-shell .home-main{flex:1;min-height:0;width:100%;padding:0;margin:0;overflow:hidden;}
-.home-shell .bottom-nav{position:relative;left:auto;bottom:auto;transform:none;width:100%;flex:none;height:72px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+.home-shell .bottom-nav{position:relative;left:auto;bottom:auto;transform:none;width:100%;flex:0 0 72px;height:72px;min-height:0;box-sizing:border-box;padding:7px 8px max(7px,env(safe-area-inset-bottom))}
 .home-discovery{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .home-brand-row{flex:none;height:38px;display:flex;align-items:center;gap:9px;min-width:0;overflow:hidden;padding:0 2px;margin-bottom:1px}.home-brand-row img{width:34px;height:34px;flex:none;object-fit:contain}.home-brand-row div{display:flex;flex-direction:column;gap:1px;min-width:0}.home-brand-row strong{font:800 13px Manrope;color:#f2eafa;letter-spacing:-.25px;white-space:nowrap}.home-brand-row span{font-size:9px;color:#91a2b7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-filter-row{display:flex;align-items:center;justify-content:space-between;flex:none}
@@ -914,7 +914,7 @@
 .app-shell .sent{border-bottom-right-radius:6px}
 .app-shell .received{border-bottom-left-radius:6px}
 .app-shell .chat-input{border-radius:16px}
-.app-shell .bottom-nav{min-height:76px;padding:9px 7px calc(9px + env(safe-area-inset-bottom));}
+.app-shell:not(.home-shell) .bottom-nav{min-height:76px;padding:9px 7px calc(9px + env(safe-area-inset-bottom));}
 .app-shell .bottom-nav button{min-width:0;gap:5px;border-radius:13px;padding:6px 4px}
 .app-shell .bottom-nav button span{font-size:10px;font-weight:600}
 .app-shell .floating-streak{z-index:7}
