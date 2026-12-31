@@ -401,9 +401,14 @@ function App() {
     setMessage(""); setEditingMessageId(null); setSelectedChatMessage(null);
   };
   const deleteChatMessage = async (item: ChatMessage) => {
-    if (!supabase || item.sender_id !== currentUserId) return;
-    const { data, error } = await supabase.from("messages").update({ deleted_at: new Date().toISOString() }).eq("id", item.id).eq("sender_id", currentUserId).select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
+    if (!supabase || item.sender_id !== currentUserId || item.deleted_at) return;
+    const deletedAt = new Date().toISOString();
+    const { data, error } = await supabase.from("messages")
+      .update({ body: "This message was deleted", deleted_at: deletedAt })
+      .eq("id", item.id).eq("sender_id", currentUserId).is("deleted_at", null)
+      .select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").maybeSingle();
     if (error) { notify("Could not delete message: " + error.message); return; }
+    if (!data) { notify("Message could not be deleted. Refresh the chat and try again."); return; }
     setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
     setSelectedChatMessage(null);
     notify("Message deleted");
@@ -718,11 +723,13 @@ function App() {
         {item.sender_id === currentUserId && !item.deleted_at && <button className="danger" onClick={() => { void deleteChatMessage(item); }}><Trash2 size={16}/> Delete</button>}
         <button onClick={() => setSelectedChatMessage(null)}>Cancel</button>
       </div>; })()}
-      <form className="chat-input" onSubmit={e=>{e.preventDefault(); const item = editingMessageId ? chatMessages.find(row => row.id === editingMessageId) : null; if (item) void editChatMessage(item); else void sendChatMessage();}}>
-        {editingMessageId && <button type="button" className="plain-icon" onClick={() => { setEditingMessageId(null); setMessage(""); }} aria-label="Cancel edit"><X size={17}/></button>}
-        {!editingMessageId && <button type="button" className="plain-icon" onClick={()=>notify("Media messages coming soon")}><Plus/></button>}
-        <input value={message} onChange={e=>setMessage(e.target.value)} placeholder={editingMessageId ? "Edit message..." : "Write a message..."} />
-        <button className="send-button" type="submit" disabled={chatSending || !message.trim()}>{editingMessageId ? <Check size={18}/> : <Send size={18}/>}</button>
+      <form className={`chat-input ${editingMessageId ? "is-editing" : ""}`} onSubmit={e=>{e.preventDefault(); const item = editingMessageId ? chatMessages.find(row => row.id === editingMessageId) : null; if (item) void editChatMessage(item); else void sendChatMessage();}}>
+        {editingMessageId && <div className="chat-edit-label"><Pencil size={13}/><span>Editing message</span><button type="button" onClick={() => { setEditingMessageId(null); setMessage(""); }} aria-label="Cancel edit"><X size={15}/></button></div>}
+        <div className="chat-compose-row">
+          {!editingMessageId && <button type="button" className="plain-icon" onClick={()=>notify("Media messages coming soon")}><Plus/></button>}
+          <textarea rows={1} value={message} onChange={e=>setMessage(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();const item=editingMessageId?chatMessages.find(row=>row.id===editingMessageId):null;if(item)void editChatMessage(item);else void sendChatMessage();}}} placeholder={editingMessageId ? "Edit message..." : "Message"} />
+          <button className="send-button" type="submit" disabled={chatSending || !message.trim()}>{editingMessageId ? <Check size={18}/> : <Send size={18}/>}</button>
+        </div>
       </form>
       {chatDetailsOpen && <div className="modal-backdrop" onClick={() => setChatDetailsOpen(false)}><section className="chat-details-modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONVERSATION</span><h2>{activeChat.name}</h2></div><button className="plain-icon" onClick={() => setChatDetailsOpen(false)} aria-label="Close details"><X size={19}/></button></div><div className="chat-details-person"><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span>Mutual Space connection</span></div></div><div className="chat-details-streak"><AssetIcon src={iconAssets.chat}/><span><strong>{activeChat.streak} day chat streak</strong><small>Keep conversations kind and meaningful.</small></span></div><button className="connect-action full" onClick={() => setChatDetailsOpen(false)}>Done</button></section></div>}
     </div>
