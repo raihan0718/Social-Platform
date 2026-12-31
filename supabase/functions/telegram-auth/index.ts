@@ -185,15 +185,25 @@ serve(async (request: Request) => {
       return json({ error: "Unable to link Telegram account. Please retry." }, 500);
     }
   } else {
-    await supabase.from("telegram_accounts").update({
+    const { error: accountUpdateError } = await supabase.from("telegram_accounts").update({
       telegram_username: telegramUser.username,
       updated_at: new Date().toISOString(),
     }).eq("telegram_user_id", telegramId);
 
-    const { data: existingProfile } = await supabase.from("profiles")
+    if (accountUpdateError) {
+      console.error("Telegram account sync failed:", accountUpdateError.message);
+      return json({ error: "Unable to sync Telegram account. Please retry." }, 500);
+    }
+
+    const { data: existingProfile, error: profileLookupError } = await supabase.from("profiles")
       .select("display_name")
       .eq("id", userId)
       .maybeSingle();
+
+    if (profileLookupError || !existingProfile) {
+      console.error("Profile lookup during Telegram login failed:", profileLookupError?.message ?? "Profile not found");
+      return json({ error: "Unable to load profile. Please retry." }, 500);
+    }
     const update: Record<string, unknown> = {
       telegram_username: telegramUser.username,
     };
@@ -201,7 +211,11 @@ serve(async (request: Request) => {
     if (!existingProfile?.display_name || existingProfile.display_name === "Your space") {
       update.display_name = importedName || "Mutual Space User";
     }
-    await supabase.from("profiles").update(update).eq("id", userId);
+    const { error: profileUpdateError } = await supabase.from("profiles").update(update).eq("id", userId);
+    if (profileUpdateError) {
+      console.error("Profile sync during Telegram login failed:", profileUpdateError.message);
+      return json({ error: "Unable to sync profile. Please retry." }, 500);
+    }
   }
 
   // Import the Telegram profile photo when Telegram exposes a photo_url.
