@@ -224,8 +224,17 @@ function App() {
         const swiped = new Set((previousSwipes ?? []).map(row => row.target_id));
         const candidates = (profiles ?? []).filter(profile => !swiped.has(profile.id));
         const paths = candidates.flatMap(profile => [profile.avatar_url, profile.banner_url]).filter(Boolean) as string[];
-        const signedResults = paths.length ? await Promise.all(paths.map(path => supabase!.storage.from("profile-media").createSignedUrl(path, 86400))) : [];
-        const signedMap = new Map(paths.map((path, index) => [path, signedResults[index]?.data?.signedUrl ?? null]));
+        const signedResults = paths.length
+          ? await Promise.all(paths.map(async path => {
+              const { data, error } = await supabase!.storage.from("profile-media").createSignedUrl(path, 86400);
+              return { path, url: error ? null : data?.signedUrl ?? null, error: error?.message ?? null };
+            }))
+          : [];
+        const signedMap = new Map(signedResults.map(result => [result.path, result.url]));
+        const failedMedia = signedResults.filter(result => result.error);
+        if (failedMedia.length) {
+          console.warn("Discovery profile media signing failed", failedMedia.map(({ path, error }) => ({ path, error })));
+        }
         const mapped: DiscoveryProfile[] = candidates.map(profile => {
           const name = profile.display_name || profile.telegram_username || "Member";
           return { id: profile.id, name, handle: profile.telegram_username ? "@" + profile.telegram_username : "Mutual Space member",
