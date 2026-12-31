@@ -325,6 +325,7 @@ function App() {
     const channel = supabase.channel("messages-inbox-" + currentUserId)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
         const incoming = payload.new as ChatMessage;
+        if (incoming.sender_id !== currentUserId) void supabase!.rpc("mark_conversation_messages_delivered", { p_conversation_id: incoming.conversation_id });
         setBackendChats(current => current.map(chat => chat.id === incoming.conversation_id
           ? { ...chat, last: incoming.deleted_at ? "Message deleted" : incoming.body || "Media message", time: "now", unread: incoming.sender_id !== currentUserId && chatOpen !== incoming.conversation_id ? true : chat.unread, unreadCount: incoming.sender_id !== currentUserId && chatOpen !== incoming.conversation_id ? chat.unreadCount + 1 : chat.unreadCount }
           : chat));
@@ -698,7 +699,8 @@ function App() {
       <div className="chat-messages" ref={chatMessagesRef}>
         {chatLoading ? <div className="empty-state-card">Loading messages…</div> : chatMessages.length === 0 ? <div className="empty-state-card"><MessageCircle size={22}/><strong>Say hello</strong><span>Start the conversation with a message.</span></div> : chatMessages.map(item => {
           const own = item.sender_id === currentUserId;
-          const read = Boolean(own && activeChat.otherReadAt && new Date(activeChat.otherReadAt).getTime() >= new Date(item.created_at).getTime());\n          const delivered = Boolean(own && (item.delivered_at || read));
+          const read = Boolean(own && activeChat.otherReadAt && new Date(activeChat.otherReadAt).getTime() >= new Date(item.created_at).getTime());
+          const delivered = Boolean(own && (item.delivered_at || read));
           return <div className={`bubble ${own ? "sent" : "received"} ${selectedChatMessage === item.id ? "selected" : ""}`} key={item.id}
             onContextMenu={e => { e.preventDefault(); setSelectedChatMessage(item.id); }}
             onTouchStart={() => { const id = item.id; if (chatHoldTimer.current) window.clearTimeout(chatHoldTimer.current); chatHoldTimer.current = window.setTimeout(() => setSelectedChatMessage(id), 520); }}
