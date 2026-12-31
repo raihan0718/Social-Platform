@@ -5,6 +5,12 @@ serve(async (req) => {
     return new Response("Method not allowed", { status: 405 });
   }
 
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const authorization = req.headers.get("authorization") ?? "";
+  if (!serviceRoleKey || authorization !== `Bearer ${serviceRoleKey}`) {
+    return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
+
   const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
   const webhookSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
   if (!botToken || !webhookSecret) {
