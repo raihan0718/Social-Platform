@@ -1413,3 +1413,17 @@
 
 /* Messages: unread state and conversation details */
 .chat-row.unread .chat-main strong{color:#e8f6ff}.chat-row.unread .chat-main p{color:#d0e7f5}.chat-unread-label{font-size:8px;font-weight:800;letter-spacing:.7px;color:#a9e2ff;background:#397da82b;border:1px solid #79bfe64d;border-radius:8px;padding:4px 6px}.chat-details-modal{width:min(100%,390px);padding:22px;border:1px solid #4b86ad55;border-radius:22px;background:linear-gradient(145deg,#172b40,#0d1b2a);box-shadow:0 25px 80px #0009}.chat-details-modal .modal-head h2{font:800 19px Manrope;margin:6px 0 0;color:#eff8ff}.chat-details-person{display:flex;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid #ffffff12}.chat-details-person>div:last-child,.chat-details-streak>span{display:flex;flex-direction:column;gap:4px}.chat-details-person strong{font-size:12px;color:#eff8ff}.chat-details-person span,.chat-details-streak small{font-size:10px;color:#91a8bc}.chat-details-streak{display:flex;align-items:center;gap:11px;padding:17px 0 20px}.chat-details-streak img{width:35px;height:35px;object-fit:contain}.chat-details-streak strong{font-size:11px;color:#bfe7ff}
+
+/* Chat interactions: message receipts, long-press actions and room menu */
+.chat-room-actions{position:absolute;z-index:12;top:60px;right:12px;width:min(245px,calc(100% - 24px));padding:7px;border:1px solid #47799b66;border-radius:16px;background:rgba(15,31,47,.98);box-shadow:0 18px 48px #0009;display:flex;flex-direction:column;gap:3px}
+.chat-room-actions button,.message-action-sheet button{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:0;border-radius:10px;background:transparent;color:#dceeff;text-align:left;font-size:11px}
+.chat-room-actions button:active,.message-action-sheet button:active{background:#8bcfff18}
+.chat-room-actions button.danger,.message-action-sheet button.danger{color:#ff9da8}
+.message-action-sheet{position:absolute;z-index:13;left:50%;bottom:68px;transform:translateX(-50%);width:min(300px,calc(100% - 28px));padding:7px;border:1px solid #47799b66;border-radius:16px;background:rgba(15,31,47,.98);box-shadow:0 18px 48px #0009;display:flex;flex-direction:column;gap:2px}
+.bubble.selected{outline:2px solid #9bdcff;outline-offset:2px}
+.bubble span .message-read-ticks{display:inline-block;vertical-align:-3px;margin-left:5px;color:#9fe4ff}
+.bubble span .message-sent-tick{display:inline-block;vertical-align:-3px;margin-left:5px;color:#c4d6e4}
+.chat-unread-label{white-space:nowrap;text-transform:none;font-size:9px}
+.app-shell.light-theme .chat-room-actions,.app-shell.light-theme .message-action-sheet{background:#fff;border-color:#d5e3ed;box-shadow:0 18px 48px rgba(30,55,75,.18)}
+.app-shell.light-theme .chat-room-actions button,.app-shell.light-theme .message-action-sheet button{color:#29465d}
+.app-shell.light-theme .chat-room-actions button.danger,.app-shell.light-theme .message-action-sheet button.danger{color:#b84c5a}
