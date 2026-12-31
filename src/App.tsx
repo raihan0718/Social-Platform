@@ -67,6 +67,7 @@ function App() {
   const [discoveryError, setDiscoveryError] = useState("");
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const sheetPointerStart = useRef<number | null>(null);
+  const bannerDragRef = useRef<{x:number;y:number;positionX:number;positionY:number} | null>(null);
   const [sheetDragOffset, setSheetDragOffset] = useState(0);
   const [sheetDragging, setSheetDragging] = useState(false);
   const [fullProfile, setFullProfile] = useState<string | null>(null);
@@ -459,8 +460,25 @@ function App() {
               backgroundImage: `linear-gradient(180deg,transparent 45%,rgba(10,8,14,.38)),url("${profileBanner}")`,
               backgroundPosition: `${bannerPositionX}% ${bannerPositionY}%`,
             } : undefined}
+            onPointerDown={e => {
+              if (!profileBanner) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              bannerDragRef.current = { x: e.clientX, y: e.clientY, positionX: bannerPositionX, positionY: bannerPositionY };
+            }}
+            onPointerMove={e => {
+              const start = bannerDragRef.current;
+              if (!start || !profileBanner) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              setBannerPositionX(Math.max(0, Math.min(100, start.positionX - ((e.clientX - start.x) / Math.max(rect.width, 1)) * 100)));
+              setBannerPositionY(Math.max(0, Math.min(100, start.positionY - ((e.clientY - start.y) / Math.max(rect.height, 1)) * 100)));
+            }}
+            onPointerUp={() => { bannerDragRef.current = null; }}
+            onPointerCancel={() => { bannerDragRef.current = null; }}
+            role="img"
+            aria-label="Drag to position your profile banner"
           >
             {!profileBanner && <><ImagePlus size={22} /><span>Banner preview · choose any image ratio</span></>}
+            {profileBanner && <span className="banner-drag-hint">Drag to reposition</span>}
           </div>
           {profileBanner && (
             <div className="banner-crop-controls">
