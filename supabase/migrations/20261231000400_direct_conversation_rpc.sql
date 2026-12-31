@@ -56,7 +56,7 @@ begin
     returning id into v_conversation_id;
 
     insert into public.conversation_members(conversation_id, user_id, role)
-    values (v_me, v_me, 'member'), (v_conversation_id, p_other_user_id, 'member');
+    values (v_conversation_id, v_me, 'member'), (v_conversation_id, p_other_user_id, 'member');
   end if;
 
   return v_conversation_id;
