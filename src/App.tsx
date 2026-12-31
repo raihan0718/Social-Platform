@@ -65,6 +65,7 @@ function App() {
   const [chatActionsOpen, setChatActionsOpen] = useState(false);
   const [selectedChatMessage, setSelectedChatMessage] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const chatHoldTimer = useRef<number | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [previewPerson, setPreviewPerson] = useState<DiscoveryProfile | null>(null);
   const [discoveryPeople, setDiscoveryPeople] = useState<DiscoveryProfile[]>([]);
@@ -394,7 +395,7 @@ function App() {
   };
   const deleteChatMessage = async (item: ChatMessage) => {
     if (!supabase || item.sender_id !== currentUserId) return;
-    const { data, error } = await supabase.from("messages").update({ body: "", deleted_at: new Date().toISOString() }).eq("id", item.id).eq("sender_id", currentUserId).select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
+    const { data, error } = await supabase.from("messages").update({ deleted_at: new Date().toISOString() }).eq("id", item.id).eq("sender_id", currentUserId).select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at").single();
     if (error) { notify("Could not delete message: " + error.message); return; }
     setChatMessages(current => current.map(row => row.id === item.id ? data as ChatMessage : row));
     setSelectedChatMessage(null);
