@@ -223,27 +223,53 @@ serve(async (request: Request) => {
   const { data: photoProfile } = await supabase.from("profiles").select("avatar_url").eq("id", userId).maybeSingle();
   if (telegramUser.photoUrl && !photoProfile?.avatar_url) {
     try {
-      const photoResponse = await fetch(telegramUser.photoUrl);
-      if (photoResponse.ok) {
-        const contentType = photoResponse.headers.get("content-type")?.split(";")[0] ?? "image/jpeg";
-        if (["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-          const bytes = new Uint8Array(await photoResponse.arrayBuffer());
-          if (bytes.byteLength > 0 && bytes.byteLength <= 5 * 1024 * 1024) {
-            const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
-            const path = userId + "/telegram-avatar." + extension;
-            const { error: uploadError } = await supabase.storage.from("profile-media").upload(path, bytes, {
-              upsert: true,
-              contentType,
-              cacheControl: "3600",
-            });
-            if (!uploadError) {
-              await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
-            }
+      const photoUrl = new URL(telegramUser.photoUrl);
+      const hostAllowed = photoUrl.protocol === "https:" &&
+        (photoUrl.hostname === "t.me" || photoUrl.hostname === "telegram.org" ||
+          photoUrl.hostname.endsWith(".telegram.org"));
+      if (!hostAllowed || photoUrl.username || photoUrl.password || photoUrl.port) {
+        throw new Error("Telegram photo URL host is not allowed");
+      }
+      const photoResponse = await fetch(photoUrl, { redirect: "error", signal: AbortSignal.timeout(8000) });
+      const contentType = photoResponse.headers.get("content-type")?.split(";")[0]?.toLowerCase() ?? "";
+      const declaredLength = Number(photoResponse.headers.get("content-length") ?? "0");
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (photoResponse.ok && allowedTypes.includes(contentType) &&
+          (!declaredLength || declaredLength <= 5 * 1024 * 1024) && photoResponse.body) {
+        const reader = photoResponse.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > 5 * 1024 * 1024) {
+            await reader.cancel();
+            throw new Error("Telegram photo exceeds size limit");
           }
+          chunks.push(value);
+        }
+        if (total > 0) {
+          const bytes = new Uint8Array(total);
+          let offset = 0;
+          for (const chunk of chunks) {
+            bytes.set(chunk, offset);
+            offset += chunk.byteLength;
+          }
+          const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+          const path = userId + "/telegram-avatar." + extension;
+          const { error: uploadError } = await supabase.storage.from("profile-media").upload(path, bytes, {
+            upsert: true,
+            contentType,
+            cacheControl: "3600",
+          });
+          if (uploadError) throw uploadError;
+          const { error: avatarUpdateError } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
+          if (avatarUpdateError) throw avatarUpdateError;
         }
       }
     } catch (photoError) {
-      console.error("Telegram profile photo import failed", photoError);
+      console.error("Telegram profile photo import failed:", photoError instanceof Error ? photoError.message : "unknown error");
     }
   }
 
