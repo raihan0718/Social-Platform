@@ -81,15 +81,14 @@ serve(async (request: Request) => {
   // Claim each Telegram update exactly once. A unique primary key makes concurrent
   // deliveries safe; failed sends release the claim so Telegram can retry.
   const updateId = update.update_id as number;
-  const { error: claimError } = await supabase
-    .from("telegram_webhook_updates")
-    .insert({ update_id: updateId, status: "processing" });
+  const { data: claimed, error: claimError } = await supabase
+    .rpc("claim_telegram_webhook_update", { p_update_id: updateId });
 
   if (claimError) {
-    if (claimError.code === "23505") return json({ ok: true, duplicate: true });
     console.error("Unable to claim Telegram update:", claimError.message);
     return json({ error: "Unable to record update" }, 503);
   }
+  if (claimed !== true) return json({ ok: true, duplicate: true });
 
   // Keep the idempotency table bounded without affecting recent deliveries.
   await supabase.from("telegram_webhook_updates")
