@@ -1164,9 +1164,9 @@
 .app-shell.chat-shell.light-theme .chat-header .icon-button,
 .app-shell.chat-shell.light-theme .chat-header .plain-icon{color:#6e5b7c;background:#f1ebf5}
 .app-shell.chat-shell.light-theme .chat-streak-banner{
- background:#f0e7f7!important;border-color:#e0d0eb!important
+ background:#e8f4fb!important;border-color:#c8e2f1!important
 }
-.app-shell.chat-shell.light-theme .chat-streak-banner strong{color:#68468a!important}
+.app-shell.chat-shell.light-theme .chat-streak-banner strong{color:#285c7b!important}
 .app-shell.chat-shell.light-theme .chat-streak-banner span{color:#82748e!important}
 .app-shell.chat-shell.light-theme .chat-messages{background:#f7f4fa}
 .app-shell.chat-shell.light-theme .day-divider{color:#95899f!important}
@@ -1175,7 +1175,7 @@
  box-shadow:0 3px 10px rgba(61,39,78,.045)
 }
 .app-shell.chat-shell.light-theme .bubble.sent{
- background:linear-gradient(135deg,#a77bc8,#8055a7)!important;color:#fff!important;
+ background:linear-gradient(135deg,#4b91b8,#326f98)!important;color:#fff!important;
  border:0!important
 }
 .app-shell.chat-shell.light-theme .bubble span{color:rgba(255,255,255,.76)}
@@ -1188,7 +1188,7 @@
 }
 .app-shell.chat-shell.light-theme .chat-input input::placeholder{color:#a49aaa}
 .app-shell.chat-shell.light-theme .chat-input .plain-icon{color:#766582}
-.app-shell.chat-shell.light-theme .chat-input .send-button{background:#9568bd!important;color:#fff!important}
+.app-shell.chat-shell.light-theme .chat-input .send-button{background:#397da8!important;color:#fff!important}
 .app-shell.chat-shell.light-theme .online-dot{box-shadow:0 0 0 3px rgba(67,164,117,.12)}
 @media(prefers-reduced-motion:reduce){
  .app-shell.light-theme .settings-modal,.app-shell.light-theme .streak-modal,
