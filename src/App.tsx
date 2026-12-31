@@ -28,11 +28,8 @@ const feed = [
   { name: "Mika", handle: "@mikamakes", time: "12 min", type: "LOOKING FOR", title: "Looking for worldbuilding friends", body: "I’m putting together a small fantasy setting and would love to meet people who enjoy building lore, locations, and character histories together.", tags: ["Creative", "Fantasy"], likes: 24, comments: 8, initials: "M", color: "rose" },
   { name: "Ren", handle: "@renwrites", time: "1 hr", type: "OPEN TALK", title: "What makes a good character?", body: "For me it’s the little contradictions. A character can be brave and still avoid one very specific conversation.", tags: ["Discussion", "Writing"], likes: 18, comments: 4, initials: "R", color: "blue" },
 ];
-const chats = [
-  { name: "Aster", last: "That plot idea sounds interesting!", time: "now", streak: 7, initials: "A", color: "lavender", unread: true },
-  { name: "Nara", last: "Sent a moodboard ✨", time: "18m", streak: 12, initials: "N", color: "rose", unread: true },
-  { name: "Creative Circle", last: "Kai: shared the prompt", time: "2h", streak: 0, initials: "C", color: "blue", unread: false },
-];
+type ChatSummary = { id: string; name: string; last: string; time: string; streak: number; initials: string; color: string; unread: boolean; otherUserId: string };
+type ChatMessage = { id: string; conversation_id: string; sender_id: string; body: string; created_at: string; deleted_at: string | null };
 const iconAssets = {
   match: matchIcon,
   login: loginStreakIcon,
@@ -58,6 +55,11 @@ function App() {
   const [personIndex, setPersonIndex] = useState(0);
   const [streakOpen, setStreakOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState<string | null>(null);
+  const [backendChats, setBackendChats] = useState<ChatSummary[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatSending, setChatSending] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [previewPerson, setPreviewPerson] = useState<(typeof people)[number] | null>(null);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const sheetPointerStart = useRef<number | null>(null);
@@ -186,6 +188,101 @@ function App() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const loadChats = async () => {
+      if (!supabase) return;
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        if (!user) return;
+        if (active) setCurrentUserId(user.id);
+        const { data: memberships, error: membershipError } = await supabase.from("conversation_members").select("conversation_id").eq("user_id", user.id);
+        if (membershipError) throw membershipError;
+        const ids = [...new Set((memberships ?? []).map(row => row.conversation_id))];
+        if (!ids.length) { if (active) setBackendChats([]); return; }
+        const [{ data: conversations, error: conversationsError }, { data: members, error: membersError }, { data: streaks, error: streakError }, { data: latestMessages, error: messagesError }] = await Promise.all([
+          supabase.from("conversations").select("id,title,conversation_type,updated_at").in("id", ids).order("updated_at", { ascending: false }),
+          supabase.from("conversation_members").select("conversation_id,user_id").in("conversation_id", ids).neq("user_id", user.id),
+          supabase.from("chat_streaks").select("conversation_id,current_days").in("conversation_id", ids),
+          supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,deleted_at").in("conversation_id", ids).order("created_at", { ascending: false }).limit(200),
+        ]);
+        if (conversationsError) throw conversationsError;
+        if (membersError) throw membersError;
+        if (streakError) throw streakError;
+        if (messagesError) throw messagesError;
+        const otherIds = [...new Set((members ?? []).map(row => row.user_id))];
+        const { data: profiles, error: profilesError } = otherIds.length
+          ? await supabase.from("profiles").select("id,display_name,telegram_username").in("id", otherIds)
+          : { data: [], error: null };
+        if (profilesError) throw profilesError;
+        const profileMap = new Map((profiles ?? []).map(profile => [profile.id, profile]));
+        const memberMap = new Map((members ?? []).map(member => [member.conversation_id, member.user_id]));
+        const streakMap = new Map((streaks ?? []).map(streak => [streak.conversation_id, Number(streak.current_days ?? 0)]));
+        const messageMap = new Map<string, any>();
+        for (const item of latestMessages ?? []) if (!messageMap.has(item.conversation_id)) messageMap.set(item.conversation_id, item);
+        const next = (conversations ?? []).map(conversation => {
+          const otherId = memberMap.get(conversation.id);
+          const profile = otherId ? profileMap.get(otherId) : null;
+          const name = profile?.display_name || profile?.telegram_username || conversation.title || "Conversation";
+          const latest = messageMap.get(conversation.id);
+          const last = latest ? (latest.deleted_at ? "Message deleted" : latest.body || "Media message") : "Start a conversation";
+          const date = latest?.created_at || conversation.updated_at;
+          const elapsed = date ? Math.max(0, Date.now() - new Date(date).getTime()) : 0;
+          const time = !date ? "" : elapsed < 60000 ? "now" : elapsed < 3600000 ? Math.floor(elapsed/60000)+"m" : elapsed < 86400000 ? Math.floor(elapsed/3600000)+"h" : Math.floor(elapsed/86400000)+"d";
+          return { id: conversation.id, name, last, time, streak: streakMap.get(conversation.id) ?? 0, initials: name.trim().charAt(0).toUpperCase() || "M", color: "lavender", unread: false, otherUserId: otherId ?? "" };
+        });
+        if (active) setBackendChats(next);
+      } catch (error) {
+        if (active) notify("Could not load conversations: " + (error instanceof Error ? error.message : String(error)));
+      }
+    };
+    void loadChats();
+    return () => { active = false; };
+  }, [tab]);
+
+  useEffect(() => {
+    if (!chatOpen || !supabase) { setChatMessages([]); return; }
+    let active = true;
+    setChatLoading(true);
+    const loadMessages = async () => {
+      try {
+        const { data, error } = await supabase!.from("messages").select("id,conversation_id,sender_id,body,created_at,deleted_at").eq("conversation_id", chatOpen).order("created_at", { ascending: true }).limit(500);
+        if (error) throw error;
+        if (active) setChatMessages((data ?? []) as ChatMessage[]);
+      } catch (error) {
+        if (active) notify("Could not load messages: " + (error instanceof Error ? error.message : String(error)));
+      } finally {
+        if (active) setChatLoading(false);
+      }
+    };
+    void loadMessages();
+    const channel = supabase.channel("messages-" + chatOpen)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "conversation_id=eq." + chatOpen }, payload => {
+        if (!active) return;
+        if (payload.eventType === "INSERT") setChatMessages(current => current.some(item => item.id === (payload.new as any).id) ? current : [...current, payload.new as ChatMessage]);
+        if (payload.eventType === "UPDATE") setChatMessages(current => current.map(item => item.id === (payload.new as any).id ? payload.new as ChatMessage : item));
+      }).subscribe();
+    return () => { active = false; void supabase!.removeChannel(channel); };
+  }, [chatOpen]);
+
+  const sendChatMessage = async () => {
+    const body = message.trim();
+    if (!body || !chatOpen || !currentUserId || !supabase || chatSending) return;
+    setChatSending(true);
+    try {
+      const { data, error } = await supabase.from("messages").insert({ conversation_id: chatOpen, sender_id: currentUserId, body, message_type: "text" }).select("id,conversation_id,sender_id,body,created_at,deleted_at").single();
+      if (error) throw error;
+      setChatMessages(current => current.some(item => item.id === data.id) ? current : [...current, data as ChatMessage]);
+      setMessage("");
+      setBackendChats(current => current.map(chat => chat.id === chatOpen ? { ...chat, last: body, time: "now" } : chat));
+    } catch (error) {
+      notify("Message failed: " + (error instanceof Error ? error.message : String(error)));
+    } finally {
+      setChatSending(false);
+    }
+  };
+
   const purchaseShopItem = async (slug: string) => {
     const client = supabase;
     if (!client || shopBuying) return;
@@ -233,7 +330,7 @@ function App() {
   const [toast, setToast] = useState("");
   const visiblePeople = people.filter(p => (selectedCategories.length === 0 || selectedCategories.some(c => p.categories.includes(c))) && (selectedGenders.length === 0 || selectedGenders.includes(p.gender as Gender)));
   const person = visiblePeople[personIndex % Math.max(visiblePeople.length, 1)] ?? people[0];
-  const activeChat = chats.find((c) => c.name === chatOpen);
+  const activeChat = backendChats.find((c) => c.id === chatOpen);
   const nav = [
     { name: "Home" as Tab, icon: Users }, { name: "Discover" as Tab, icon: Compass },
     { name: "Messages" as Tab, icon: MessageCircle }, { name: "Activity" as Tab, icon: Bell },
@@ -366,9 +463,9 @@ function App() {
     );
     if (tab === "Messages") return (
       <>
-        <div className="section-heading"><div><span className="eyebrow">YOUR CONNECTIONS</span><h1>Messages<span className="title-dot">.</span></h1><p>Conversations with your people.</p></div><button className="icon-button" onClick={() => notify("Search messages")}><Search size={19}/></button></div>
+        <div className="section-heading"><div><span className="eyebrow">YOUR CONNECTIONS</span><h1>Messages<span className="title-dot">.</span></h1><p>Conversations with your people.</p></div></div>
         <div className="message-search"><Search size={17}/><input value={messageQuery} onChange={e=>setMessageQuery(e.target.value)} placeholder="Search conversations"/></div>
-        <div className="chat-list">{chats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).map(c => <button className="chat-row" key={c.name} onClick={() => setChatOpen(c.name)}><Avatar name={c.name} initials={c.initials} color={c.color}/><div className="chat-main"><div><strong>{c.name}</strong><span>{c.time}</span></div><p>{c.last}</p><div className="chat-streak"><AssetIcon src={iconAssets.chat}/> <b>{c.streak || "Start a streak"}</b><span>{c.streak ? "day chat streak" : "Say hello to begin"}</span></div></div>{c.unread && <i className="unread-dot"/>}<ChevronRight size={17} className="chat-chevron"/></button>)}{chats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).length===0 && <div className="empty-state-card"><MessageCircle size={22}/><strong>No conversations found</strong><span>Try another name or keyword.</span></div>}</div>
+        <div className="chat-list">{backendChats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).map(c => <button className="chat-row" key={c.id} onClick={() => setChatOpen(c.id)}><Avatar name={c.name} initials={c.initials} color={c.color}/><div className="chat-main"><div><strong>{c.name}</strong><span>{c.time}</span></div><p>{c.last}</p><div className="chat-streak"><AssetIcon src={iconAssets.chat}/> <b>{c.streak || "Start a streak"}</b><span>{c.streak ? "day chat streak" : "Say hello to begin"}</span></div></div><ChevronRight size={17} className="chat-chevron"/></button>)}{backendChats.filter(c=>[c.name,c.last].join(" ").toLowerCase().includes(messageQuery.toLowerCase())).length===0 && <div className="empty-state-card"><MessageCircle size={22}/><strong>No conversations yet</strong><span>Your conversations will appear here.</span></div>}</div>
       </>
     );
     if (tab === "Activity") return (
@@ -409,7 +506,7 @@ function App() {
   );
 
   if (chatOpen && activeChat) return (
-    <div className={`app-shell chat-shell ${theme === "light" ? "light-theme" : ""}`}><header className="chat-header"><button className="icon-button" onClick={() => setChatOpen(null)}><ArrowLeft size={20}/></button><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span><i className="online-dot"/> Active recently</span></div><button className="plain-icon" onClick={() => notify("Conversation details")}><MoreHorizontal/></button></header><div className="chat-streak-banner"><AssetIcon src={iconAssets.chat}/><div><strong>{activeChat.streak} day chat streak</strong><span>Keep the conversation meaningful.</span></div></div><div className="chat-messages"><div className="day-divider">TODAY</div><div className="bubble received">Hey! I found a reference that might fit our story idea.<span>10:42</span></div><div className="bubble sent">Oh nice, send it over!<span>10:45</span></div><div className="bubble received">That plot idea sounds interesting!<span>10:46</span></div>{sent.map((s,i)=><div className="bubble sent" key={i}>{s}<span>now</span></div>)}</div><form className="chat-input" onSubmit={e=>{e.preventDefault();if(message.trim()){setSent(v=>[...v,message.trim()]);setMessage("");}}}><button type="button" className="plain-icon"><Plus/></button><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write a message..." /><button className="send-button" type="submit"><Send size={18}/></button></form></div>
+    <div className={`app-shell chat-shell ${theme === "light" ? "light-theme" : ""}`}><header className="chat-header"><button className="icon-button" onClick={() => setChatOpen(null)}><ArrowLeft size={20}/></button><Avatar name={activeChat.name} initials={activeChat.initials} color={activeChat.color}/><div><strong>{activeChat.name}</strong><span><i className="online-dot"/> Conversation</span></div><button className="plain-icon" onClick={() => notify("Conversation details")}><MoreHorizontal/></button></header><div className="chat-streak-banner"><AssetIcon src={iconAssets.chat}/><div><strong>{activeChat.streak ? activeChat.streak + " day chat streak" : "Your chat streak starts here"}</strong><span>Keep the conversation meaningful.</span></div></div><div className="chat-messages">{chatLoading ? <div className="empty-state-card">Loading messages…</div> : chatMessages.length === 0 ? <div className="empty-state-card"><MessageCircle size={22}/><strong>Say hello</strong><span>Start the conversation with a message.</span></div> : chatMessages.map(item => <div className={`bubble ${item.sender_id === currentUserId ? "sent" : "received"}`} key={item.id}>{item.deleted_at ? "Message deleted" : item.body}<span>{new Date(item.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span></div>)}</div><form className="chat-input" onSubmit={e=>{e.preventDefault();void sendChatMessage();}}><button type="button" className="plain-icon" onClick={()=>notify("Media messages coming soon")}><Plus/></button><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="Write a message..." /><button className="send-button" type="submit" disabled={chatSending || !message.trim()}><Send size={18}/></button></form></div>
   );
 
   return (
