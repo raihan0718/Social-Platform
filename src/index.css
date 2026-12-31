@@ -218,36 +218,44 @@
 /* Full-bleed photo discovery card: all profile details and actions overlay the image */
 .home-discovery{position:relative;gap:0;padding-top:0;}
 .home-discovery .home-brand-row,.home-discovery .home-filter-row{position:relative;z-index:4;margin-left:12px;margin-right:12px;}
-.home-discovery .home-brand-row{margin-top:5px;height:52px;padding:0 8px;border-radius:15px;background:linear-gradient(90deg,rgba(10,8,15,.76),rgba(10,8,15,.18));backdrop-filter:blur(8px);}
+.home-discovery .home-brand-row{width:100%;display:flex;align-items:center;gap:10px;min-height:58px;height:58px;margin:0;padding:9px 14px;border-radius:15px;background:linear-gradient(90deg,rgba(10,8,15,.76),rgba(10,8,15,.18));backdrop-filter:blur(8px);}
 .home-discovery .home-filter-row{position:absolute;top:66px;left:14px;right:14px;margin:0;pointer-events:none;}
 .home-discovery .home-filter-row>*{pointer-events:auto;}
+.home-discovery .home-brand-row>img{width:34px;height:34px;object-fit:contain;flex:0 0 34px;}
+.home-discovery .home-brand-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;}
+.home-discovery .home-brand-copy strong{font-size:13px;line-height:1.2;}
+.home-discovery .home-brand-copy span{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.home-discovery .home-filter-inline{flex:0 0 auto;margin-left:auto;min-height:36px;padding:0 10px;gap:6px;border-radius:12px;font-size:10px;}
+.home-discovery .home-filter-inline small{min-width:17px;height:17px;display:grid;place-items:center;border-radius:9px;}
 .home-discovery .home-counter{color:#fff;text-shadow:0 1px 8px #000;}
 .home-discovery .profile-card.home-photo-card{position:absolute;inset:0;z-index:1;display:block;min-height:0;height:100%;border:0;border-radius:0;background:#100d17;box-shadow:none;overflow:hidden;}
-.home-discovery .home-photo-card .profile-art{position:absolute;inset:0;height:100%;min-height:0;display:grid;place-items:center;}
-.home-discovery .home-photo-card .profile-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,5,11,.35) 0%,transparent 28%,rgba(7,5,11,.08) 42%,rgba(7,5,11,.88) 100%);}
+.home-discovery .home-photo-card .profile-art{position:absolute;inset:0;height:100%;min-height:0;display:grid;place-items:center;background:#09070d;}
+.home-discovery .home-photo-card .profile-art:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(7,5,11,.12) 0%,transparent 48%,rgba(7,5,11,.18) 67%,rgba(7,5,11,.82) 100%);}
+.home-discovery .home-photo-card .profile-art-backdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(24px) brightness(.42);transform:scale(1.04);z-index:0;}
+.home-discovery .home-photo-card .profile-art-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;z-index:1;}
 .home-discovery .home-photo-card .profile-monogram{width:clamp(150px,48vw,230px);height:clamp(150px,48vw,230px);border-radius:42px;font-size:clamp(76px,22vw,120px);opacity:.82;z-index:0;}
 .home-discovery .home-photo-card .profile-badge{z-index:2;left:20px;top:128px;bottom:auto;padding:8px 11px;font-size:10px;}
 .home-discovery .home-photo-card .more-button{z-index:3;top:128px;right:18px;width:38px;height:38px;border-radius:50%;background:#09070d88;backdrop-filter:blur(10px);}
-.home-photo-overlay{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:20px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(7,5,11,.38) 12%,rgba(7,5,11,.88) 45%);display:flex;flex-direction:column;gap:12px;}
-.home-photo-identity .profile-name-row h2{font:800 28px/1.1 Manrope;margin:0 0 4px;color:#fff;text-shadow:0 2px 14px #0008;}
+.home-discovery .home-photo-overlay{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:16px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent 0%,rgba(8,6,12,.25) 12%,rgba(8,6,12,.78) 55%,rgba(8,6,12,.9) 100%);display:flex;flex-direction:column;gap:8px;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;pointer-events:none;}
+.home-photo-identity .profile-name-row h2{font:800 24px/1.1 Manrope;margin:0 0 4px;color:#fff;text-shadow:0 2px 14px #0008;letter-spacing:-.55px;}
 .home-photo-identity .profile-name-row>div>span{font-size:12px;color:#e4dbe9;}
 .home-photo-identity .age-pill{font-size:10px;background:#100d18a8;border-color:#ffffff50;color:#fff;}
-.home-photo-identity .profile-bio{font-size:13px;line-height:1.55;color:#f0eaf4;margin:10px 0;}
+.home-photo-identity .profile-bio{max-width:42ch;font-size:12px;line-height:1.4;color:#f0eaf4;margin:5px 0;}
 .home-photo-identity .tag{font-size:10px;color:#fff;background:#ffffff18;border-color:#ffffff35;backdrop-filter:blur(8px);}
-.home-photo-identity .profile-foot{margin-top:10px;padding-top:10px;border-top:1px solid #ffffff38;color:#e2d8e9;font-size:10px;}
+.home-photo-identity .profile-foot{display:flex;flex-wrap:wrap;gap:12px;margin-top:5px;padding-top:7px;border-top:1px solid #ffffff38;color:#e2d8e9;font-size:10px;}
 .home-view-profile{align-self:flex-start;display:flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:#e4c7ff;font-size:10px;font-weight:700;}
-.home-photo-actions{display:flex;justify-content:center;align-items:center;gap:18px;padding-top:4px;}
-.home-photo-actions .round-action{width:52px;height:52px;background:#120e1bbd;border-color:#ffffff55;backdrop-filter:blur(12px);box-shadow:0 6px 24px #0005;}
-.home-photo-actions .connect-action{min-width:156px;padding:15px 28px;font-size:13px;box-shadow:0 8px 28px #0007;}
-@media(max-height:700px){.home-photo-overlay{padding-bottom:calc(10px + env(safe-area-inset-bottom));gap:8px}.home-photo-identity .profile-bio{margin:6px 0}.home-photo-identity .profile-foot{margin-top:6px;padding-top:7px}}
+.home-photo-actions{display:flex;justify-content:center;align-items:center;gap:14px;padding-top:0;}
+.home-photo-actions .round-action{width:46px;height:46px;background:#120e1bbd;border-color:#ffffff55;backdrop-filter:blur(12px);box-shadow:0 6px 24px #0005;}
+.home-photo-actions .connect-action{min-width:140px;padding:13px 22px;font-size:13px;box-shadow:0 8px 28px #0007;}
+@media(max-height:700px){.home-discovery .home-photo-overlay{bottom:0;padding:10px 14px calc(8px + env(safe-area-inset-bottom));gap:6px}.home-photo-identity .profile-name-row h2{font-size:21px}.home-photo-identity .profile-bio{font-size:11px;margin:3px 0}.home-photo-identity .profile-foot{margin-top:5px;padding-top:7px}}
 
 
 /* Fix Home card disappearing: make the discovery section fill the available main area */
 .home-shell{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
 .home-shell .home-main{display:flex;flex:1 1 0%;min-height:0;height:0;padding:0;overflow:hidden;}
 .home-shell .home-main>.nav-screen-enter{display:flex;flex:1 1 0%;min-height:0;width:100%;height:100%;overflow:hidden;}
-.home-shell .home-discovery{position:relative;display:flex;flex:1 1 0%;width:100%;height:100%;min-height:0;overflow:hidden;}
-.home-shell .home-discovery .home-photo-card{position:absolute;inset:0;min-height:0;height:100%;width:100%;}
+.home-shell .home-discovery{position:relative;display:flex;flex:1 1 0%;width:100vw;max-width:100vw;height:100%;min-height:0;margin-left:calc((100% - 100vw)/2);gap:0;overflow:hidden;}
+.home-shell .home-discovery .home-photo-card{position:absolute;inset:0;left:0;right:0;min-height:0;height:100%;width:100%;border-radius:0;}
 .home-shell .home-discovery .home-brand-row{position:relative;z-index:5;flex:none;}
 .home-shell .home-discovery .home-filter-row{position:absolute;z-index:6;top:66px;left:14px;right:14px;}
 .home-shell .home-discovery .home-photo-overlay{pointer-events:none;}
@@ -1352,116 +1360,6 @@
 .sheet-profile-banner img{display:block;width:100%;height:100%;object-fit:cover}
 
 
-/* Home discovery refresh: prioritize the member avatar and give profile details a calmer glass panel. */
-.home-discovery .home-photo-card .profile-art-photo{
-  object-fit:cover;
-  object-position:center 28%;
-}
-.home-discovery .home-photo-card .profile-art.has-profile-photo:after{
-  background:linear-gradient(180deg,rgba(8,6,12,.12) 0%,rgba(8,6,12,.02) 35%,rgba(8,6,12,.22) 58%,rgba(8,6,12,.74) 100%);
-}
-.home-discovery .home-photo-overlay{
-  left:12px;
-  right:12px;
-  bottom:12px;
-  padding:18px 17px calc(14px + env(safe-area-inset-bottom));
-  gap:11px;
-  border:1px solid rgba(238,220,255,.16);
-  border-radius:24px;
-  background:linear-gradient(145deg,rgba(20,15,27,.88),rgba(13,10,18,.92));
-  box-shadow:0 16px 48px rgba(0,0,0,.28);
-  backdrop-filter:blur(18px);
-}
-.home-photo-identity .profile-name-row h2{
-  font-size:25px;
-  letter-spacing:-.55px;
-}
-.home-photo-identity .profile-bio{
-  max-width:42ch;
-}
-.home-photo-identity .profile-foot{
-  gap:12px;
-  flex-wrap:wrap;
-}
-.home-photo-actions{
-  padding-top:2px;
-}
-@media(max-height:700px){
-  .home-discovery .home-photo-overlay{
-    bottom:8px;
-    padding:13px 14px calc(10px + env(safe-area-inset-bottom));
-    gap:8px;
-  }
-}
-
-
-/* Full-bleed Home discovery: show the complete avatar photo, with a soft blurred fill behind it. */
-.home-shell .home-main{padding:0!important;}
-.home-shell .home-discovery{
-  width:100vw;
-  max-width:100vw;
-  margin-left:calc((100% - 100vw)/2);
-  gap:0;
-}
-.home-shell .home-discovery .home-photo-card{
-  left:0;
-  right:0;
-  width:100%;
-  border-radius:0;
-}
-.home-discovery .home-photo-card .profile-art{
-  background:#09070d;
-}
-.home-discovery .home-photo-card .profile-art-backdrop{
-  position:absolute;
-  inset:-24px;
-  width:calc(100% + 48px);
-  height:calc(100% + 48px);
-  object-fit:cover;
-  filter:blur(24px) brightness(.42);
-  transform:scale(1.04);
-  z-index:0;
-}
-.home-discovery .home-photo-card .profile-art-photo{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  object-position:center center;
-  z-index:1;
-}
-.home-discovery .home-photo-card .profile-art.has-profile-photo:after{
-  z-index:2;
-  background:linear-gradient(180deg,rgba(7,5,11,.12) 0%,transparent 48%,rgba(7,5,11,.18) 67%,rgba(7,5,11,.82) 100%);
-}
-.home-discovery .home-photo-card .profile-badge,
-.home-discovery .home-photo-card .more-button{z-index:4;}
-.home-discovery .home-photo-overlay{
-  left:0;
-  right:0;
-  bottom:0;
-  padding:16px 18px calc(12px + env(safe-area-inset-bottom));
-  gap:8px;
-  border:0;
-  border-radius:0;
-  background:linear-gradient(180deg,transparent 0%,rgba(8,6,12,.25) 12%,rgba(8,6,12,.78) 55%,rgba(8,6,12,.9) 100%);
-  box-shadow:none;
-  backdrop-filter:none;
-}
-.home-photo-identity .profile-name-row h2{font-size:24px;}
-.home-photo-identity .profile-bio{margin:5px 0;font-size:12px;line-height:1.4;}
-.home-photo-identity .profile-foot{margin-top:5px;padding-top:7px;}
-.home-photo-actions{gap:14px;padding-top:0;}
-.home-photo-actions .round-action{width:46px;height:46px;}
-.home-photo-actions .connect-action{min-width:140px;padding:13px 22px;}
-@media(max-height:700px){
-  .home-discovery .home-photo-overlay{padding:10px 14px calc(8px + env(safe-area-inset-bottom));gap:6px;}
-  .home-photo-identity .profile-name-row h2{font-size:21px;}
-  .home-photo-identity .profile-bio{font-size:11px;margin:3px 0;}
-}
-
-
 /* Connect full profile: same cover + overlapping avatar composition as the member's own profile. */
 .full-profile-content .full-profile-art{
   height:145px;
@@ -1512,29 +1410,3 @@
 .full-profile-content .full-profile-identity>.age-pill{
   margin-top:12px;
 }
-
-
-/* Compact Home header: filters sit beside the brand, freeing the photo area. */
-.home-discovery .home-brand-row{
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:9px 14px;
-  margin:0;
-  min-height:58px;
-}
-.home-discovery .home-brand-row>img{width:34px;height:34px;object-fit:contain;flex:0 0 34px}
-.home-discovery .home-brand-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
-.home-discovery .home-brand-copy strong{font-size:13px;line-height:1.2}
-.home-discovery .home-brand-copy span{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home-discovery .home-filter-inline{
-  flex:0 0 auto;
-  margin-left:auto;
-  min-height:36px;
-  padding:0 10px;
-  gap:6px;
-  border-radius:12px;
-  font-size:10px;
-}
-.home-discovery .home-filter-inline small{min-width:17px;height:17px;display:grid;place-items:center;border-radius:9px}
