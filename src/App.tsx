@@ -332,7 +332,7 @@ function App() {
         const member = payload.new as { conversation_id: string; user_id: string; last_read_at: string | null };
         if (member.user_id !== currentUserId) setBackendChats(current => current.map(chat => chat.id === member.conversation_id ? { ...chat, otherReadAt: member.last_read_at } : chat));
       }).subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => { void supabase!.removeChannel(channel); };
   }, [tab, currentUserId, chatOpen]);
 
   useEffect(() => {
