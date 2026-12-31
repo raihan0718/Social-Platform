@@ -10,7 +10,7 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if current_user <> 'postgres' and coalesce(auth.role(), '') <> 'service_role' then
+  if coalesce(auth.role(), '') <> 'service_role' then
     if tg_op = 'INSERT' then
       new.is_discoverable := false;
     else
@@ -22,6 +22,10 @@ begin
       end if;
       if new.telegram_username is distinct from old.telegram_username then
         raise exception 'telegram_username is synced from Telegram';
+      end if;
+      if new.display_name is distinct from old.display_name
+        and coalesce(current_setting('app.allow_name_change', true), '') <> 'true' then
+        raise exception 'display_name requires a Name Change Card';
       end if;
       if new.display_name is distinct from old.display_name then
         raise exception 'display_name requires a Name Change Card';
@@ -135,16 +139,16 @@ begin
   for update;
   if v_inventory_id is null then raise exception 'You do not own a Name Change Card'; end if;
 
-  update public.user_inventory
-  set quantity = quantity - 1
-  where id = v_inventory_id;
+  delete from public.user_inventory where id = v_inventory_id and quantity = 1;
+  if not found then
+    update public.user_inventory set quantity = quantity - 1 where id = v_inventory_id;
+  end if;
 
-  delete from public.user_inventory
-  where id = v_inventory_id and quantity = 0;
-
+  perform set_config('app.allow_name_change', 'true', true);
   update public.profiles
   set display_name = v_name
   where id = v_user;
+  perform set_config('app.allow_name_change', 'false', true);
   if not found then raise exception 'Profile not found'; end if;
 
   return jsonb_build_object('ok', true, 'display_name', v_name);
