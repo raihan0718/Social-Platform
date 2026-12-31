@@ -27,9 +27,6 @@ begin
         and coalesce(current_setting('app.allow_name_change', true), '') <> 'true' then
         raise exception 'display_name requires a Name Change Card';
       end if;
-      if new.display_name is distinct from old.display_name then
-        raise exception 'display_name requires a Name Change Card';
-      end if;
     end if;
   end if;
   return new;
