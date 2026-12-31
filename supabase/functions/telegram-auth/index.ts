@@ -167,7 +167,7 @@ serve(async (request: Request) => {
       username: profileUsername,
       display_name: displayName,
       telegram_username: telegramUser.username,
-      is_discoverable: false,
+      is_discoverable: true,
     });
 
     if (profileError) {
