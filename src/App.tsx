@@ -519,13 +519,10 @@ function App() {
       <section className="home-discovery">
         <div className="home-brand-row">
           <img src={brandLogo} alt="Mutual Space" />
-          <div><strong>Mutual Space</strong><span>Your space to find your people.</span></div>
-        </div>
-        <div className="home-filter-row">
-          <button className={`home-filter-button ${categoryOpen ? "open" : ""}`} onClick={() => setCategoryOpen(v => !v)}>
-            <SlidersHorizontal size={16}/><span>Filters</span><small>{selectedCategories.length + selectedGenders.length || "All"}</small><ChevronDown size={15}/>
+          <div className="home-brand-copy"><strong>Mutual Space</strong><span>Your space to find your people.</span></div>
+          <button className={`home-filter-button home-filter-inline ${categoryOpen ? "open" : ""}`} onClick={() => setCategoryOpen(v => !v)} aria-label="Open discovery filters">
+            <SlidersHorizontal size={17}/><span>Filters</span><small>{selectedCategories.length + selectedGenders.length || "All"}</small>
           </button>
-          <span className="home-counter">{discoveryLoading ? "Loading…" : visiblePeople.length ? `${personIndex % visiblePeople.length + 1} / ${visiblePeople.length}` : "0 results"}</span>
         </div>
         {categoryOpen && <>
           <button className="category-dismiss" aria-label="Close filters" onClick={() => setCategoryOpen(false)}/>
