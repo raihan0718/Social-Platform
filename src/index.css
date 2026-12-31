@@ -1332,3 +1332,9 @@
 /* Banner editor alignment and crop-position support in both themes */
 .editor-banner-heading .photo-change-button{align-self:center;flex:0 0 auto;min-height:34px}
 .editor-banner-preview.has-image{background-repeat:no-repeat}
+
+
+/* Direct-manipulation banner positioning */
+.editor-banner-preview.has-image{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;position:relative;background-size:cover}
+.editor-banner-preview.has-image:active{cursor:grabbing}
+.banner-drag-hint{position:absolute;right:10px;bottom:9px;padding:5px 8px;border-radius:8px;background:rgba(12,9,16,.62);color:#fff;font-size:10px;font-weight:650;pointer-events:none}
