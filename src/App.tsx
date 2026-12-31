@@ -482,10 +482,8 @@ function App() {
           </div>
           {profileBanner && (
             <div className="banner-crop-controls">
-              <label>Horizontal crop <input type="range" min="0" max="100" value={bannerPositionX} onChange={e => setBannerPositionX(Number(e.target.value))} /></label>
-              <label>Vertical crop <input type="range" min="0" max="100" value={bannerPositionY} onChange={e => setBannerPositionY(Number(e.target.value))} /></label>
-              <small>Adjust the visible area. The banner fills the cover frame.</small>
-              <button type="button" className="editor-banner-remove" onClick={() => { setProfileBanner(""); setProfileBannerFile(null); }}>Remove banner</button>
+              <small>Drag the image inside the preview to choose exactly which area appears on your profile.</small>
+              <button type="button" className="editor-banner-remove" onClick={() => { setProfileBanner(""); setProfileBannerFile(null); setBannerPositionX(50); setBannerPositionY(50); }}>Remove banner</button>
             </div>
           )}
         </section>
